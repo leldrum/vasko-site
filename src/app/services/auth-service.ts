@@ -1,66 +1,129 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { environment } from '../../environments/environment.prod';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { User, Userlogin } from '../models/user-model';
+
+interface LoginResponse {
+  token?: string;
+}
+
+interface JwtPayload {
+  exp?: number;
+  sub?: string;
+  [key: string]: unknown;
+}
+
+const TOKEN_KEY = 'token';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
   private apiUrl = `${environment.apiUrl}/users`;
-  private tokenKey = 'token';
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
 
+  private readonly _token = signal<string | null>(this.readValidToken());
 
-  constructor(private http: HttpClient) {}
+  /** Vrai si un token valide (non expiré) est présent. */
+  public readonly isLoggedIn = computed(() => this._token() !== null);
 
-  /**
-   * Connexion avec email et mot de passe
-   */
-  public login(credentials: Userlogin): Observable<any> {
-    console.log(credentials)
-    return this.http.post<any>(`${this.apiUrl}/login`, credentials)
-      .pipe(
-        tap(response => {
-            console.log('Réponse login complète:', response); // ← ajoutez ça
-          if (response.token) {
-            this.setToken(response.token);
-            localStorage.setItem('currentUser', JSON.stringify(response.user));
-          }
-        })
-      );
+  constructor() {
+    // Nettoyage d'anciennes données sensibles stockées par les versions précédentes
+    localStorage.removeItem('currentUser');
+    this.scheduleExpiry();
+  }
+
+  /** Connexion avec email et mot de passe. */
+  public login(credentials: Userlogin): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
+      tap(response => {
+        if (response?.token && AuthService.decode(response.token)) {
+          localStorage.setItem(TOKEN_KEY, response.token);
+          this._token.set(response.token);
+          this.scheduleExpiry();
+        }
+      })
+    );
   }
 
   public getCurrentUser(): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/me`);
   }
 
-  /**
-   * Déconnexion
-   */
-  public logout(): void {
-    localStorage.removeItem(this.tokenKey);
+  /** Déconnexion : supprime le token et redirige éventuellement. */
+  public logout(redirectTo: string | null = '/'): void {
+    localStorage.removeItem(TOKEN_KEY);
+    this._token.set(null);
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
+    if (redirectTo !== null) {
+      this.router.navigateByUrl(redirectTo);
+    }
   }
 
-
-  /**
-   * Récupère le token stocké
-   */
+  /** Token courant, uniquement s'il est encore valide. */
   public getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    const token = this._token();
+    if (token && !AuthService.isExpired(token)) {
+      return token;
+    }
+    if (token) {
+      this.logout(null);
+    }
+    return null;
   }
 
-  /**
-   * Vérifie si l'utilisateur est authentifié
-   */
   public isAuthenticated(): boolean {
-    return !!this.getToken();
+    return this.getToken() !== null;
   }
 
-  /**
-   * Stocke le token
-   */
-  private setToken(token: string): void {
-    localStorage.setItem(this.tokenKey, token);
+  private readValidToken(): string | null {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token || AuthService.isExpired(token)) {
+      localStorage.removeItem(TOKEN_KEY);
+      return null;
+    }
+    return token;
   }
 
+  /** Déconnecte automatiquement l'utilisateur à l'expiration du token. */
+  private scheduleExpiry(): void {
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+    }
+    const token = this._token();
+    const exp = token ? AuthService.decode(token)?.exp : undefined;
+    if (!exp) {
+      return;
+    }
+    const delay = exp * 1000 - Date.now();
+    // setTimeout est limité à ~24,8 jours
+    if (delay > 0 && delay < 2_147_483_647) {
+      this.expiryTimer = setTimeout(() => this.logout('/login'), delay);
+    }
+  }
+
+  private static decode(token: string): JwtPayload | null {
+    try {
+      const part = token.split('.')[1];
+      if (!part) {
+        return null;
+      }
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      return JSON.parse(atob(padded)) as JwtPayload;
+    } catch {
+      return null;
+    }
+  }
+
+  private static isExpired(token: string): boolean {
+    const exp = Number(AuthService.decode(token)?.exp);
+    return !exp || Date.now() >= exp * 1000;
+  }
 }
