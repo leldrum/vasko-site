@@ -1,0 +1,86 @@
+.container {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.saving {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+.col-handle {
+  width: 2.5rem;
+  text-align: center;
+}
+
+.handle {
+  cursor: grab;
+  color: var(--p-primary-color);
+  padding: 0.5rem;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.col-num {
+  width: 3.5rem;
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.col-actions {
+  width: 11rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem 1rem !important;
+  color: #a1a1aa;
+}
+
+.empty .pi {
+  font-size: 2rem;
+  color: var(--p-primary-color);
+}
+
+.summary {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+.dialog-form {
+  padding-top: 0.5rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #a1a1aa;
+  margin-bottom: 0.5rem;
+}
+
+.hint {
+  color: #71717a;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

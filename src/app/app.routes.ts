@@ -60,6 +60,12 @@ export const routes: Routes = [
     loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
   },
   {
+    path: 'admin/setlist',
+    title: 'Setlist | VASKO',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/setlist/setlist').then(m => m.Setlist)
+  },
+  {
     path: '**',
     title: 'Page introuvable | VASKO',
     loadComponent: () => import('./components/not-found/not-found').then(m => m.NotFound)
