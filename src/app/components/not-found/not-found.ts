@@ -9,7 +9,7 @@ import { ButtonModule } from 'primeng/button';
     <section class="nf">
       <p class="code">404</p>
       <h1>Page introuvable</h1>
-      <p>Cette page n'existe pas (ou plus). Pas de panique, la musique continue !</p>
+      <p>Cette page n'existe pas ou a été déplacée.</p>
       <a pButton routerLink="/" label="Retour à l'accueil" icon="pi pi-home" class="btn-neon"></a>
     </section>
   `,

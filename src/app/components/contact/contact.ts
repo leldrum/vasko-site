@@ -98,6 +98,6 @@ export class Contact {
     this.isLoading.set(false);
     this.sent.set(true);
     this.form.reset();
-    this.notification.success('Message envoyé, nous vous répondrons rapidement !');
+    this.notification.success('Message envoyé.');
   }
 }

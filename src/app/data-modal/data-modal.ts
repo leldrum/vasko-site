@@ -57,7 +57,7 @@ export class DataModal implements OnInit {
     {
       title: 'Concert',
       image: 'images/concert.png',
-      text: 'Nom, date, lieu, lien Maps et description : tout pour annoncer une date.',
+      text: 'Titre, date, heure, adresse, lien Google Maps et description.',
       link: '/creation/concert',
       label: 'Créer un concert',
       icon: 'pi pi-star'
