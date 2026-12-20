@@ -1,16 +1,146 @@
+@layer theme, base, primeng, components, utilities;
 @import 'tailwindcss';
-@tailwind utilities;
-@import "primeicons/primeicons.css";
+@import 'primeicons/primeicons.css';
 
-
-
-body {
-  background-color: black;
-  color: white;
+:root {
+  --vasko-yellow: #fffe03;
+  --navbar-height: 72px;
 }
 
+html {
+  scroll-behavior: smooth;
+}
 
+body {
+  margin: 0;
+  background-color: #000;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--vasko-yellow);
+  color: #000;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vasko-yellow);
+  outline-offset: 2px;
+}
+
+.font-display,
 .navbar-links {
   font-family: 'Bebas Neue', sans-serif;
   letter-spacing: 2px;
+}
+
+/* --- En-tête de page commun --- */
+.page-header {
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+}
+
+.page-header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  letter-spacing: 0.08em;
+  color: var(--vasko-yellow);
+  line-height: 1;
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+}
+
+.page-header p {
+  color: #a1a1aa;
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: 0.06em;
+  color: var(--vasko-yellow);
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0 0 2.5rem;
+}
+
+/* --- Formulaires d'administration --- */
+.form-page {
+  width: 100%;
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.form-page .p-card {
+  border: 1px solid rgba(255, 254, 3, 0.25);
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+/* Bouton néon jaune */
+.btn-neon.p-button {
+  box-shadow: 0 0 18px rgba(255, 254, 3, 0.55);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-neon.p-button:hover {
+  box-shadow: 0 0 28px rgba(255, 254, 3, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.first-upper {
+  display: inline-block;
+}
+
+.first-upper::first-letter {
+  text-transform: uppercase;
+}
+
+/* Bouton sélectionné des SelectButton bien visible (jaune) */
+.p-selectbutton .p-togglebutton.p-togglebutton-checked .p-togglebutton-content {
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+}
+
+/* Visionneuse plein écran plus sombre */
+.p-galleria-mask.p-overlay-mask {
+  background: rgba(0, 0, 0, 0.92);
 }

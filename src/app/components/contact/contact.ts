@@ -1,58 +1,103 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { HttpClient,  HttpClientModule} from '@angular/common/http';
-import { environment } from '../../../environments/environment.prod';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { environment } from '../../../environments/environment';
+import { NotificationService } from '../toasts/notification-service';
+
+/** Délai minimum (ms) entre l'affichage et l'envoi : bloque les robots trop rapides. */
+const MIN_FILL_DELAY = 3000;
 
 @Component({
   selector: 'app-contact',
-  standalone: true,
-  imports: [ReactiveFormsModule,  HttpClientModule],
+  imports: [
+    ReactiveFormsModule,
+    CardModule,
+    InputTextModule,
+    TextareaModule,
+    FloatLabelModule,
+    ButtonModule,
+    MessageModule,
+    IconFieldModule,
+    InputIconModule
+  ],
   templateUrl: './contact.html',
-  styleUrls: ['./contact.css']
+  styleUrl: './contact.css'
 })
-export class Contact implements OnInit{
+export class Contact {
+  private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
+  private notification = inject(NotificationService);
 
-  contactForm!: FormGroup;
-  formSubmitted = false;
-  isLoading = false;
-  errorMessage = '';
+  private readonly openedAt = Date.now();
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {}
+  protected readonly maxLength = { name: 100, email: 254, subject: 150, request: 3000 };
 
-  ngOnInit() {
-    this.contactForm = this.fb.group({
-      name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      request: ['', [Validators.required]],
-      subject: ['', [Validators.required]]
-    });
+  protected readonly form = this.fb.nonNullable.group({
+    subject: ['', [Validators.required, Validators.maxLength(this.maxLength.subject)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(this.maxLength.email)]],
+    name: ['', [Validators.required, Validators.maxLength(this.maxLength.name)]],
+    request: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(this.maxLength.request)]],
+    // Champ piège invisible pour les robots (honeypot)
+    website: ['']
+  });
+
+  protected readonly isLoading = signal(false);
+  protected readonly sent = signal(false);
+
+  protected invalid(name: keyof typeof this.form.controls): boolean {
+    const c = this.form.controls[name];
+    return c.invalid && (c.touched || c.dirty);
   }
 
-  onSubmit() {
-    if (this.contactForm.valid) {
-      this.isLoading = true;
-      this.errorMessage = '';
-      this.formSubmitted = false;
-
-      this.http.post(`${environment.apiUrl}/contact`, this.contactForm.value)
-        .subscribe({
-          next: (response) => {
-            console.log('Succès:', response);
-            this.formSubmitted = true;
-            this.isLoading = false;
-            this.contactForm.reset();
-          },
-          error: (error) => {
-            console.error('Erreur:', error);
-            this.errorMessage = 'Une erreur est survenue lors de l\'envoi. Veuillez réessayer.';
-            this.isLoading = false;
-          }
-        });
-    } else {
-      Object.keys(this.contactForm.controls).forEach(key => {
-        this.contactForm.get(key)?.markAsTouched();
-      });
+  protected onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.notification.warn('Merci de compléter correctement le formulaire.');
+      return;
     }
+
+    const { website, ...payload } = this.form.getRawValue();
+
+    // Robot détecté : on fait comme si tout s'était bien passé, sans rien envoyer
+    if (website || Date.now() - this.openedAt < MIN_FILL_DELAY) {
+      this.onSuccess();
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.http
+      .post(`${environment.apiUrl}/contact`, {
+        subject: payload.subject.trim(),
+        email: payload.email.trim(),
+        name: payload.name.trim(),
+        request: payload.request.trim()
+      })
+      .subscribe({
+        next: () => this.onSuccess(),
+        error: () => {
+          this.isLoading.set(false);
+          this.notification.error("Une erreur est survenue lors de l'envoi. Veuillez réessayer.");
+        }
+      });
+  }
+
+  protected reset(): void {
+    this.form.reset();
+    this.sent.set(false);
+  }
+
+  private onSuccess(): void {
+    this.isLoading.set(false);
+    this.sent.set(true);
+    this.form.reset();
+    this.notification.success('Message envoyé, nous vous répondrons rapidement !');
   }
 }

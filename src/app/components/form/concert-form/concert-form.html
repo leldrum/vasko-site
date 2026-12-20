@@ -1,145 +1,83 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-60">
+<div class="form-page">
+  <a pButton routerLink="/admin" label="Retour à l'administration" icon="pi pi-arrow-left" [text]="true" size="small" class="mb-3"></a>
 
-  <h2>
-    Création d'un Concert
-  </h2>
-
-  <div>
-    <p-floatlabel variant="on">
-      <p-datepicker 
-        inputId="date"
-        formControlName="date"
-        dateFormat="dd-mm-yy"
-        [showIcon]="true"
-        [iconDisplay]="'input'"
-        dataType="string">
-      </p-datepicker>
-      <label for="date">Date du concert</label>
-    </p-floatlabel>
-
-    <p-floatlabel variant="on">
-      <p-datepicker 
-        inputId="time"
-        formControlName="time"
-        [showIcon]="true"
-        [timeOnly]="true"
-        [iconDisplay]="'input'"
-        dataType="string">
-            <ng-template #inputicon>
-                <i class="pi pi-clock"></i>
-            </ng-template>
-      </p-datepicker>
-      <label for="time">Heure du concert</label>
-    </p-floatlabel>
-
-  </div>
-  
-
-  <p-floatlabel variant="on">
-    <input 
-      pInputText 
-      id="titre"
-      type="text"
-      formControlName="title"
-      autocomplete="off" 
-    />
-    <label for="titre">Titre du concert</label>
-  </p-floatlabel>
-
-   
-
-    
-    @for (desc of descriptions.controls; track i; let i = $index) {
+  <p-card header="Nouveau concert" subheader="Les champs marqués * sont obligatoires.">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
+      <div>
         <p-floatlabel variant="on">
-            <textarea  
-                pTextarea  
-                [id]="'description-' + i"
-                [formControl]="getDescriptionControl(i)"
-            ></textarea>
-            <label [for]="'description-' + i">Description {{ i + 1 }}</label>
+          <input pInputText id="titre" formControlName="title" autocomplete="off" maxlength="150" [invalid]="invalid('title')" fluid />
+          <label for="titre">Titre du concert *</label>
+        </p-floatlabel>
+        @if (invalid('title')) {
+          <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le titre est requis.</p-message>
+        }
+      </div>
+
+      <div class="form-row">
+        <p-floatlabel variant="on">
+          <p-datepicker inputId="date" formControlName="date" dateFormat="dd-mm-yy" [showIcon]="true" iconDisplay="input" dataType="string" [invalid]="invalid('date')" [fluid]="true" appendTo="body" />
+          <label for="date">Date *</label>
         </p-floatlabel>
 
-        @if (i > 0) {
-            <p-button 
-                (onClick)="removeDescription(i)"
-                label="Supprimer la description"
-                severity="danger"
-            />
-        }
-    }
-
-    <p-button 
-        (onClick)="addDescription()"
-        label="Ajouter une description"
-    />
-
-   
-    <div>
-       <p-floatlabel variant="on">
-        <input 
-          pInputText 
-          id="address"
-          type="text"
-          formControlName="address"
-          autocomplete="off" 
-        />
-        <label for="address">adresse</label>
-      </p-floatlabel>
+        <p-floatlabel variant="on">
+          <p-datepicker inputId="time" formControlName="time" [timeOnly]="true" [showIcon]="true" iconDisplay="input" dataType="string" [invalid]="invalid('time')" [fluid]="true" appendTo="body">
+            <ng-template #inputicon let-clickCallBack="clickCallBack">
+              <i class="pi pi-clock" (click)="clickCallBack($event)"></i>
+            </ng-template>
+          </p-datepicker>
+          <label for="time">Heure *</label>
+        </p-floatlabel>
+      </div>
 
       <p-floatlabel variant="on">
-        <input 
-          pInputText 
-          id="city"
-          type="text"
-          formControlName="city"
-          autocomplete="off" 
-        />
-        <label for="city">ville</label>
+        <p-select inputId="type" [options]="concertTypeOptions" optionLabel="label" optionValue="value" formControlName="type" [fluid]="true" appendTo="body" />
+        <label for="type">Type de concert *</label>
       </p-floatlabel>
-    </div>
-    
 
-    <p-floatlabel variant="on">
-      <input 
-        pInputText 
-        id="link_maps"
-        type="text"
-        formControlName="link_maps"
-        autocomplete="off" 
-      />
-      <label for="link_maps">lien Google Maps</label>
-    </p-floatlabel>
+      <p-divider align="left"><span class="divider-label">Lieu</span></p-divider>
 
+      <div class="form-row">
+        <p-floatlabel variant="on">
+          <input pInputText id="address" formControlName="address" autocomplete="street-address" maxlength="255" [invalid]="invalid('address')" fluid />
+          <label for="address">Adresse *</label>
+        </p-floatlabel>
 
-    <p-floatlabel variant="on">
-        <p-select 
-            inputId="type"
-            [options]="concertTypeOptions"
-            optionLabel="label"
-            optionValue="value"
-            formControlName="type"
-        ></p-select>
-        <label for="type">Type de concert</label>
-    </p-floatlabel>
+        <p-floatlabel variant="on">
+          <input pInputText id="city" formControlName="city" autocomplete="address-level2" maxlength="100" [invalid]="invalid('city')" fluid />
+          <label for="city">Ville *</label>
+        </p-floatlabel>
+      </div>
 
-    <div class="btn-classe">
-      <p-button
-        type="button"
-        label="Annuler"
-        severity="secondary"
-        (onClick)="form.reset()"
-        [outlined]="true"
-        icon="pi pi-times">
-      </p-button>
-      <p-button
-        type="button"
-        label="Enregistrer"
-        (onClick)="onSubmit()"
-        [disabled]="form.invalid"
-        [loading]="isLoading()"
-        loadingIcon="pi pi-spin pi-spinner"
-        icon="pi pi-check">
-      </p-button>
-    </div>
+      <div>
+        <p-floatlabel variant="on">
+          <input pInputText id="link_maps" type="url" formControlName="link_maps" autocomplete="off" maxlength="500" [invalid]="invalid('link_maps')" fluid />
+          <label for="link_maps">Lien Google Maps *</label>
+        </p-floatlabel>
+        @if (invalid('link_maps')) {
+          <p-message severity="error" variant="simple" size="small" styleClass="field-error">Un lien commençant par https:// est requis.</p-message>
+        }
+      </div>
 
-</form>
+      <p-divider align="left"><span class="divider-label">Description</span></p-divider>
+
+      @for (desc of descriptions.controls; track desc; let i = $index) {
+        <div class="desc-row">
+          <p-floatlabel variant="on" class="flex-1">
+            <textarea pTextarea [id]="'description-' + i" [formControl]="getDescriptionControl(i)" rows="3" [autoResize]="true" maxlength="255" fluid></textarea>
+            <label [for]="'description-' + i">Paragraphe {{ i + 1 }} *</label>
+          </p-floatlabel>
+          @if (i > 0) {
+            <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" ariaLabel="Supprimer ce paragraphe" (onClick)="removeDescription(i)" />
+          }
+        </div>
+      }
+
+      <p-button label="Ajouter un paragraphe" icon="pi pi-plus" [outlined]="true" size="small" styleClass="self-start" [disabled]="descriptions.length >= 10" (onClick)="addDescription()" />
+
+      <div class="form-actions">
+        <p-button type="button" label="Réinitialiser" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="resetForm()" />
+        <p-button type="submit" label="Enregistrer" icon="pi pi-check" [loading]="isLoading()" />
+      </div>
+    </form>
+  </p-card>
+</div>

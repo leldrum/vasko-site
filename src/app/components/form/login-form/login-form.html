@@ -1,34 +1,50 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-60">
+<div class="login-page">
+  <p-card styleClass="login-card">
+    <ng-template #title>
+      <div class="login-title">
+        <img src="images/logo.jpg" alt="" width="56" height="56">
+        <span>Espace membres</span>
+      </div>
+    </ng-template>
+    <ng-template #subtitle>Connectez-vous pour gérer les contenus du site.</ng-template>
 
-    <h2>
-        Se Connecter
-    </h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
+      @if (errorMessage(); as msg) {
+        <p-message severity="error" icon="pi pi-times-circle" [text]="msg" />
+      }
 
-    <p-floatlabel variant="on">
-        <input 
-            pInputText
-            type="email" 
-            id="mail"
-            formControlName="mail"
-        />
-        <label for="mail">Mail</label>
-    </p-floatlabel>
+      <div>
+        <p-floatlabel variant="on">
+          <p-iconfield>
+            <p-inputicon styleClass="pi pi-at" />
+            <input pInputText id="mail" type="email" formControlName="mail" autocomplete="username" maxlength="254" [invalid]="invalid('mail')" fluid />
+          </p-iconfield>
+          <label for="mail">Email</label>
+        </p-floatlabel>
+        @if (invalid('mail')) {
+          <p-message severity="error" variant="simple" size="small" styleClass="field-error">Email invalide.</p-message>
+        }
+      </div>
 
-    <p-floatlabel variant="on">
-        <p-password
-            id="password"
+      <div>
+        <p-floatlabel variant="on">
+          <p-password
+            inputId="password"
             formControlName="password"
             [toggleMask]="true"
-            autocomplete="off"
             [feedback]="false"
+            autocomplete="current-password"
+            [maxLength]="128"
+            [invalid]="invalid('password')"
+            [fluid]="true" />
+          <label for="password">Mot de passe</label>
+        </p-floatlabel>
+        @if (invalid('password')) {
+          <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le mot de passe est requis.</p-message>
+        }
+      </div>
 
-        ></p-password>
-        <label for="password">Mot de passe</label>
-    </p-floatlabel>
-
-    <p-button
-        (onClick)="onSubmit()"
-        label="Se Connecter"
-    />
-
-</form>
+      <p-button type="submit" label="Se connecter" icon="pi pi-sign-in" [loading]="isLoading()" styleClass="w-full" size="large" />
+    </form>
+  </p-card>
+</div>

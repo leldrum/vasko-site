@@ -1,61 +1,78 @@
 .navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    background-color: #000;
-    border-bottom: 2px solid var(--p-primary-color);
-    width: 100%;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  height: var(--navbar-height);
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--p-primary-color);
 }
 
-.navbar-container {
-    display: flex;
-    align-items: center;
-    padding: 0 2rem;
-    height: 80px;
-    gap: 3rem;
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  margin-right: 2rem;
 }
 
 .navbar-logo {
-    height: 60px;
-    width: auto;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.navbar-menu {
-    flex: 1;
+  height: 52px;
+  width: auto;
+  border-radius: 6px;
 }
 
 .navbar-auth {
-    margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-:host ::ng-deep .navbar-menu.p-menubar,
-:host ::ng-deep .navbar-auth.p-menubar {
-    background: transparent;
-    border: none;
-    padding: 0;
+:host ::ng-deep .navbar-menu.p-menubar {
+  height: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0 1.25rem;
 }
 
-:host ::ng-deep .navbar-menu .p-menubar-root-list,
-:host ::ng-deep .navbar-auth .p-menubar-root-list {
-    display: flex;
-    gap: 3rem;
-    background: transparent;
+:host ::ng-deep .p-menubar-root-list > .p-menubar-item > .p-menubar-item-content .p-menubar-item-link {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
 }
 
-:host ::ng-deep .navbar-menu .p-menuitem-link,
-:host ::ng-deep .navbar-auth .p-menuitem-link {
-    color: #fff;
-    padding: 0.5rem 0;
-    font-weight: 500;
-    font-size: 0.95rem;
+:host ::ng-deep .p-menubar-item-link.p-menubar-item-link-active,
+:host ::ng-deep .p-menubar-item-link-active .p-menubar-item-label {
+  color: var(--p-primary-color);
 }
 
-:host ::ng-deep .navbar-menu .p-menuitem-link:hover,
-:host ::ng-deep .navbar-auth .p-menuitem-link:hover {
-    color: var(--p-primary-color);
+:host ::ng-deep .mobile-only {
+  display: none;
 }
 
+@media (max-width: 960px) {
+  .navbar-auth,
+  :host ::ng-deep .p-menubar-end {
+    display: none;
+  }
+
+  :host ::ng-deep .mobile-only {
+    display: block;
+  }
+}
+
+:host ::ng-deep .p-menubar-button {
+  margin-left: auto;
+}
+
+@media (max-width: 960px) {
+  :host ::ng-deep .p-menubar-root-list {
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    background: #09090b;
+    border-bottom: 2px solid var(--p-primary-color);
+  }
+}

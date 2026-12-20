@@ -1,6 +1,8 @@
-
-<app-navbar></app-navbar>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<app-navbar />
 <app-toasts />
-<router-outlet class="main-content"></router-outlet>
-<app-footer></app-footer>
-
+<p-confirmdialog />
+<main id="contenu" class="main-content">
+  <router-outlet />
+</main>
+<app-footer />

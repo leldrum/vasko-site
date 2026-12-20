@@ -1,124 +1,164 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { MediaService } from '../../../services/media-service';
-import { NotificationService } from '../../toasts/notification-service';
-import { MediaFormService } from '../services/media-form-service';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
+import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
-import { DatePickerModule } from 'primeng/datepicker';
+import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TextareaModule } from 'primeng/textarea';
-import { FileSelectEvent, FileUploadModule } from 'primeng/fileupload';
-import { InputNumberModule } from 'primeng/inputnumber';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { MessageModule } from 'primeng/message';
+import { FileSelectEvent, FileUpload, FileUploadModule } from 'primeng/fileupload';
+import { MediaService } from '../../../services/media-service';
+import { NotificationService } from '../../toasts/notification-service';
+import { MediaFormService } from '../services/media-form-service';
 import { mediaType } from '../../../models/enum/mediaType';
 import { AuthService } from '../../../services/auth-service';
 import { ConcertStore } from '../../../stores/concert-store';
 import { RehearsalStore } from '../../../stores/rehearsal-store';
+import { MediaStore } from '../../../stores/media-store';
+import { User } from '../../../models/user-model';
 
+/** Taille maximale d'un fichier (octets). */
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+const ACCEPTED_MIME: Record<string, string> = {
+  PICTURE: 'image/jpeg,image/png,image/webp,image/gif',
+  VIDEO: 'video/mp4,video/webm,video/quicktime',
+  AUDIO: 'audio/mpeg,audio/mp4,audio/wav,audio/ogg'
+};
+
+type LinkTarget = 'concert' | 'repetition';
 
 @Component({
   selector: 'app-media-form',
   imports: [
-    CommonModule,
     ReactiveFormsModule,
+    FormsModule,
+    RouterLink,
     CardModule,
-    DatePickerModule,
-    TextareaModule,
     ButtonModule,
     FloatLabelModule,
-    InputTextModule, 
-    FormsModule,
+    InputTextModule,
     SelectModule,
-    FileUploadModule,
-    InputNumberModule
+    SelectButtonModule,
+    MessageModule,
+    FileUploadModule
   ],
   templateUrl: './media-form.html',
-  styleUrl: './media-form.css',
+  styleUrl: './media-form.css'
 })
 export class MediaForm implements OnInit {
-
   private mediaService = inject(MediaService);
   private notification = inject(NotificationService);
-  private mediaFormService = inject(MediaFormService);
-
   private authService = inject(AuthService);
+  private mediaStore = inject(MediaStore);
 
-  concertStore = inject(ConcertStore);
-  rehearsalStore = inject(RehearsalStore);
-  
+  protected concertStore = inject(ConcertStore);
+  protected rehearsalStore = inject(RehearsalStore);
 
-  selectedFile: File | null = null;
-  currentUser: any = null;
+  private readonly uploader = viewChild<FileUpload>('fileUploader');
 
-  public mediaTypeOptions = Object.entries(mediaType)
-    .map(([key, value]) => ({
-      value: key,
-      label: value
+  protected readonly form = inject(MediaFormService).createForm({});
+  protected readonly isLoading = signal(false);
+  protected readonly selectedFile = signal<File | null>(null);
+  protected readonly target = signal<LinkTarget>('concert');
+  private currentUser: User | null = null;
 
-    }));
-
-  form !: FormGroup
-  isLoading = signal(false);
+  protected readonly maxFileSize = MAX_FILE_SIZE;
+  protected readonly targetOptions = [
+    { label: 'Concert', value: 'concert' as LinkTarget, icon: 'pi pi-star' },
+    { label: 'Répétition', value: 'repetition' as LinkTarget, icon: 'pi pi-headphones' }
+  ];
+  protected readonly mediaTypeOptions = Object.entries(mediaType).map(([key, value]) => ({
+    value: key,
+    label: value.charAt(0).toUpperCase() + value.slice(1)
+  }));
 
   ngOnInit(): void {
-    this.form = this.mediaFormService.createForm({} as any)
-    this.authService.getCurrentUser().subscribe(user => {
-      this.currentUser = user;
+    this.authService.getCurrentUser().subscribe({
+      next: user => (this.currentUser = user),
+      error: () => this.notification.error("Impossible de récupérer l'utilisateur connecté.")
     });
     this.concertStore.getAllConcerts();
     this.rehearsalStore.getAllRehearsals();
-
   }
 
-
-  onUpload(event: FileSelectEvent){
-    this.selectedFile = event.files[0];
+  protected accept(): string {
+    return ACCEPTED_MIME[this.form.controls.type.value] ?? Object.values(ACCEPTED_MIME).join(',');
   }
 
+  protected setTarget(value: LinkTarget | null): void {
+    this.target.set(value ?? 'concert');
+    this.form.patchValue({ concert_id: null, rehearsal_id: null });
+  }
 
-  public onSubmit(){
-    if(this.form.invalid){
+  protected onSelect(event: FileSelectEvent): void {
+    const file = event.currentFiles?.[0] ?? null;
+    if (file && !this.accept().split(',').includes(file.type)) {
+      this.notification.error('Format de fichier non autorisé pour ce type de média.');
+      this.clearFile();
+      return;
+    }
+    this.selectedFile.set(file);
+  }
+
+  protected clearFile(): void {
+    this.selectedFile.set(null);
+    this.uploader()?.clear();
+  }
+
+  protected formatSize(bytes: number): string {
+    return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} Mo` : `${Math.ceil(bytes / 1024)} Ko`;
+  }
+
+  protected onSubmit(): void {
+    const { concert_id, rehearsal_id } = this.form.getRawValue();
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.notification.error('Veuillez corriger les erreurs du formulaire.');
       return;
     }
-    if (!this.selectedFile) {
+    if (!concert_id && !rehearsal_id) {
+      this.notification.error('Le média doit être lié à un concert ou une répétition.');
+      return;
+    }
+    const file = this.selectedFile();
+    if (!file) {
       this.notification.error('Veuillez sélectionner un fichier.');
       return;
     }
+    if (!this.currentUser) {
+      this.notification.error('Utilisateur non identifié, reconnectez-vous.');
+      return;
+    }
 
-  
-    const mediaData: any = {
-      ...this.form.getRawValue(),
-      user: { id: this.currentUser.id }, 
+    const value = this.form.getRawValue();
+    const mediaData: Record<string, unknown> = {
+      ...value,
+      description: value.description.trim(),
+      user: { id: this.currentUser.id }
     };
-
-    if(this.form.value.concert_id){
-      mediaData.concert =  { id: this.form.value.concert_id }
+    if (concert_id) {
+      mediaData['concert'] = { id: concert_id };
+    }
+    if (rehearsal_id) {
+      mediaData['rehearsal'] = { id: rehearsal_id };
     }
 
-    if(this.form.value.rehearsal_id) {
-      mediaData.rehearsal = { id: this.form.value.rehearsal_id };
-    }
-
-    this.isLoading.set(true)
-
-    this.mediaService.create(mediaData, this.selectedFile!).subscribe({
+    this.isLoading.set(true);
+    this.mediaService.create(mediaData as never, file).subscribe({
       next: () => {
-        this.notification.success("Média créée avec succès !")
+        this.notification.success('Média ajouté avec succès !');
         this.form.reset();
+        this.clearFile();
         this.isLoading.set(false);
+        this.mediaStore.load(true);
       },
-      error: (err) => {
-        this.notification.error(err.error?.message || 'Erreur lors de la création');
+      error: err => {
+        this.notification.error(err.error?.message || "Erreur lors de l'envoi du média.");
         this.isLoading.set(false);
       }
-    })
+    });
   }
-  
-
-
 }
