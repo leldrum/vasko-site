@@ -1,4 +1,19 @@
-[
+/**
+ * Concerts historiques (avant la gestion par l'API).
+ * Les nouveaux concerts se créent depuis l'administration.
+ */
+export interface ArchiveConcert {
+  id: number;
+  nom: string;
+  lieu: string;
+  date: string;
+  description: string;
+  image: string | null;
+  lienMaps: string | null;
+  type: string;
+}
+
+export const ARCHIVE_CONCERTS: ArchiveConcert[] = [
   {
     "id": 1,
     "nom": "Lycée Jules Verne",
@@ -109,4 +124,4 @@
     "lienMaps": "https://maps.app.goo.gl/Zy8Q8ncFfww2MhbZ7",
     "type": "soiree"
   }
-]
+];

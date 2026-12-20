@@ -25,9 +25,12 @@
       @for (d of n.descriptions; track $index) {
         <p class="desc">{{ d }}</p>
       }
-      @if (n.mapsUrl) {
-        <a pButton [href]="n.mapsUrl" target="_blank" rel="noopener noreferrer" label="Adresse de RDV" icon="pi pi-map-marker" class="btn-neon"></a>
-      }
+      <div class="next-actions">
+        <a pButton [routerLink]="['/concert', n.slug]" label="Détails et partage" icon="pi pi-share-alt" class="btn-neon"></a>
+        @if (n.mapsUrl) {
+          <a pButton [href]="n.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" [outlined]="true"></a>
+        }
+      </div>
     </div>
   </section>
 }
@@ -113,7 +116,7 @@
     <div class="concert-body">
       <div class="concert-head">
         <div>
-          <h3>{{ c.title }}</h3>
+          <h3><a [routerLink]="['/concert', c.slug]" class="card-link">{{ c.title }}</a></h3>
           <p class="concert-meta">
             <span><i class="pi pi-map-marker" aria-hidden="true"></i> {{ c.city }}</span>
             <span><i class="pi pi-calendar" aria-hidden="true"></i> {{ c.date | date: 'd MMMM y' }}</span>
@@ -127,9 +130,12 @@
       @for (d of c.descriptions; track $index) {
         <p class="concert-desc">{{ d }}</p>
       }
-      @if (upcoming && c.mapsUrl) {
-        <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Voir l'adresse" icon="pi pi-map-marker" [text]="true" size="small" class="self-start"></a>
-      }
+      <div class="card-actions">
+        <a pButton [routerLink]="['/concert', c.slug]" label="Voir le concert" icon="pi pi-arrow-right" iconPos="right" [text]="true" size="small"></a>
+        @if (upcoming && c.mapsUrl) {
+          <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" [text]="true" size="small" severity="secondary"></a>
+        }
+      </div>
     </div>
   </article>
 </ng-template>

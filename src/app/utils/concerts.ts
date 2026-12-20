@@ -1,0 +1,113 @@
+import { Concert } from '../models/concert-model';
+import { concertType } from '../models/enum/concertType';
+import { ArchiveConcert } from '../data/concerts-archive';
+import { parseDate } from './date';
+import { mediaUrl, safeExternalUrl } from './url';
+import { isoDay, slugify } from './slug';
+
+/** Représentation unifiée d'un concert pour l'affichage. */
+export interface ConcertView {
+  key: string;
+  /** Adresse de la page : /concert/<slug> */
+  slug: string;
+  id: number | null;
+  title: string;
+  city: string;
+  address: string | null;
+  date: Date;
+  descriptions: string[];
+  mapsUrl: string | null;
+  typeLabel: string;
+  imageUrl: string | null;
+  /** Photos du concert (URL absolues). */
+  photos: { url: string; description: string }[];
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  'fete-musique': 'Fête de la musique',
+  'festival': 'Festival',
+  'festivals': 'Festival',
+  'soiree': 'Soirée',
+  'prive': 'Privé',
+  ...Object.fromEntries(Object.entries(concertType).map(([k, v]) => [k, v.charAt(0).toUpperCase() + v.slice(1)]))
+};
+
+function typeLabel(type: string | null | undefined): string {
+  if (!type) {
+    return 'Concert';
+  }
+  return TYPE_LABELS[type] ?? type.charAt(0).toUpperCase() + type.slice(1);
+}
+
+const sameDay = (a: Date, b: Date) => isoDay(a) === isoDay(b);
+const slugFor = (date: Date, title: string) => `${isoDay(date)}-${slugify(title) || 'concert'}`;
+
+function fromApi(c: Concert): ConcertView | null {
+  const date = parseDate(c.date, c.time);
+  if (!date || !c.title) {
+    return null;
+  }
+  const descriptions = (Array.isArray(c.description) ? c.description : [c.description])
+    .filter((d): d is string => typeof d === 'string' && d.trim().length > 0);
+  const photos = (c.medias ?? [])
+    .filter(m => !m.mimeType || m.mimeType.startsWith('image/'))
+    .map(m => ({ url: mediaUrl(m.url), description: m.description ?? '' }))
+    .filter((m): m is { url: string; description: string } => m.url !== null);
+  return {
+    key: `api-${c.id}`,
+    slug: slugFor(date, c.title),
+    id: c.id,
+    title: c.title,
+    city: c.city,
+    address: c.address || null,
+    date,
+    descriptions,
+    mapsUrl: safeExternalUrl(c.link_maps),
+    typeLabel: typeLabel(c.type),
+    imageUrl: photos[0]?.url ?? null,
+    photos
+  };
+}
+
+function fromArchive(c: ArchiveConcert): ConcertView | null {
+  const date = parseDate(c.date);
+  if (!date) {
+    return null;
+  }
+  return {
+    key: `archive-${c.id}`,
+    slug: slugFor(date, c.nom),
+    id: null,
+    title: c.nom,
+    city: c.lieu,
+    address: null,
+    date,
+    descriptions: c.description ? [c.description] : [],
+    mapsUrl: safeExternalUrl(c.lienMaps),
+    typeLabel: typeLabel(c.type),
+    imageUrl: null,
+    photos: []
+  };
+}
+
+/** API + archives fusionnées (l'API l'emporte le même jour), du plus récent au plus ancien. */
+export function buildConcertViews(api: Concert[], archive: ArchiveConcert[]): ConcertView[] {
+  const fromApiViews = api.map(fromApi).filter((c): c is ConcertView => c !== null);
+  const fromArchiveViews = archive
+    .map(fromArchive)
+    .filter((c): c is ConcertView => c !== null)
+    .filter(a => !fromApiViews.some(c => sameDay(c.date, a.date)));
+
+  const all = [...fromApiViews, ...fromArchiveViews].sort((a, b) => b.date.getTime() - a.date.getTime());
+
+  // Slugs uniques même si deux concerts portent le même titre le même jour
+  const seen = new Map<string, number>();
+  for (const c of all) {
+    const n = (seen.get(c.slug) ?? 0) + 1;
+    seen.set(c.slug, n);
+    if (n > 1) {
+      c.slug = `${c.slug}-${n}`;
+    }
+  }
+  return all;
+}
