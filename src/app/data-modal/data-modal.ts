@@ -79,6 +79,14 @@ export class DataModal implements OnInit {
       icon: 'pi pi-list'
     },
     {
+      title: 'Comptes',
+      image: 'images/repette.png',
+      text: 'Créer les comptes des membres du groupe, gérer les rôles et les mots de passe provisoires.',
+      link: '/admin/comptes',
+      label: 'Gérer les comptes',
+      icon: 'pi pi-users'
+    },
+    {
       title: 'Répétition',
       image: 'images/repette.png',
       text: 'Juste une date et une petite description.',

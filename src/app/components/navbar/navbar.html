@@ -8,8 +8,19 @@
     <ng-template #end>
       <div class="navbar-auth">
         @if (auth.isLoggedIn()) {
-          <a pButton routerLink="/admin/setlist" icon="pi pi-list" label="Setlist" size="small" [text]="true" severity="secondary"></a>
-          <a pButton routerLink="/admin" icon="pi pi-sliders-h" label="Gérer" size="small" [outlined]="true"></a>
+          @if (auth.isAdmin()) {
+            <a pButton routerLink="/admin/setlist" icon="pi pi-list" label="Setlist" size="small" [text]="true" severity="secondary"></a>
+            <a pButton routerLink="/admin" icon="pi pi-sliders-h" label="Gérer" size="small" [outlined]="true"></a>
+          }
+          <p-button
+            icon="pi pi-key"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            pTooltip="Changer mon mot de passe"
+            tooltipPosition="bottom"
+            ariaLabel="Changer mon mot de passe"
+            (onClick)="goToPassword()" />
           <p-button
             icon="pi pi-sign-out"
             [text]="true"
