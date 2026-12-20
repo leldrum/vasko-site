@@ -1,0 +1,41 @@
+# Vérifie toutes les 15 minutes que le site et l'API répondent.
+# En cas d'échec, GitHub envoie un email à la personne qui a modifié ce fichier
+# en dernier (réglage par défaut des notifications "Actions" de GitHub).
+name: Surveillance du site
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site et API joignables
+        shell: bash
+        run: |
+          # 3 essais espacés de 20 s pour éviter les fausses alertes
+          check() {
+            local name="$1" url="$2"
+            for attempt in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || echo 000)
+              if [ "$code" = "200" ]; then
+                echo "OK  $name ($url) -> $code"
+                return 0
+              fi
+              echo "Essai $attempt : $name ($url) -> $code"
+              sleep 20
+            done
+            echo "::error title=$name injoignable::$url répond $code après 3 essais"
+            return 1
+          }
+
+          status=0
+          check "Site" "https://vasko-music.fr/" || status=1
+          check "API" "https://api.vasko-music.fr/concerts" || status=1
+          exit $status
