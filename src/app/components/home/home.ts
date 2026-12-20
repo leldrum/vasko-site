@@ -44,8 +44,8 @@ export class Home implements OnInit {
   protected readonly stats = [
     { value: `${new Date().getFullYear() - 2014}+`, label: "Années d'existence", hint: 'Depuis 2014' },
     { value: '30+', label: 'Concerts', hint: 'En Normandie' },
-    { value: '1000+', label: 'Fans', hint: 'Qui nous soutiennent' },
-    { value: '100%', label: 'Passion', hint: 'À chaque performance' }
+    { value: '1000', label: 'Spectateurs', hint: "Festival d'Émieville, 2017" },
+    { value: '4', label: 'Musiciens', hint: 'Chant, guitare, basse, batterie' }
   ];
 
   constructor() {

@@ -24,7 +24,7 @@ export class Histoire {
       year: '2014',
       title: 'La naissance de VASKO',
       icon: 'pi pi-sparkles',
-      text: "Fred décide de monter un tribute de Vasco Rossi avec des amis musiciens. C'est le début de l'aventure VASKO. La création du groupe est venue notamment grâce au live 2008 de Vasco Rossi."
+      text: "Fred monte un tribute de Vasco Rossi avec des amis musiciens. L'idée lui vient en partie du live 2008 de Vasco Rossi."
     },
     {
       year: '2015',
@@ -34,22 +34,22 @@ export class Histoire {
     },
     {
       year: '2017',
-      title: 'Concert marquant',
+      title: "Festival d'Émieville",
       icon: 'pi pi-star',
-      text: "Sur la grande scène du Festival d'Émieville devant pas moins de 1000 personnes. Un moment inoubliable qui a marqué un tournant dans notre parcours."
+      text: "Sur la grande scène du Festival d'Émieville, devant 1000 personnes."
     },
     {
       year: '2024',
-      title: 'La renaissance',
+      title: 'La reformation',
       icon: 'pi pi-refresh',
-      text: 'La reprise des activités du groupe avec de nouveaux membres et une énergie renouvelée.'
+      text: "Après un arrêt en 2019, Fred reforme VASKO fin 2023 avec d'anciens membres et de nouveaux musiciens. Retour sur scène en juin 2024 à la fête de la musique d'Argentan."
     },
     {
       year: String(new Date().getFullYear()),
-      title: "L'aventure continue",
+      title: 'Concerts en Normandie',
       icon: 'pi pi-bolt',
       current: true,
-      text: "Aujourd'hui, VASKO continue de faire vibrer les scènes avec son rock italien énergique. L'histoire ne fait que commencer…"
+      text: 'Moult, Mondeville, May-sur-Orne, Pont-Audemer, Argences : le groupe enchaîne les dates en Normandie. Les prochaines sont sur la page Concerts.'
     }
   ];
 }

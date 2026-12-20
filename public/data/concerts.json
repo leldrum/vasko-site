@@ -4,7 +4,7 @@
     "nom": "Lycée Jules Verne",
     "lieu": "Mondeville",
     "date": "2015-06-21T20:30:00",
-    "description": "Notre toute première scène devant 50 spectateurs enthousiastes. 3 chansons jouées pour un baptême du feu inoubliable.",
+    "description": "Notre première scène, devant 50 spectateurs. 3 chansons jouées.",
     "image": null,
     "lienMaps": null,
     "type": "fete-musique"
@@ -14,7 +14,7 @@
     "nom": "Festival d'Émieville",
     "lieu": "Émieville",
     "date": "2017-07-15T21:00:00",
-    "description": "Sur la grande scène du festival devant pas moins de 1000 personnes. Un moment inoubliable qui a marqué un tournant dans notre parcours.",
+    "description": "Sur la grande scène du festival, devant 1000 personnes.",
     "image": null,
     "lienMaps": null,
     "type": "festivals"
@@ -24,7 +24,7 @@
     "nom": "Fête de la musique d'Argentan",
     "lieu": "Argentan",
     "date": "2024-06-21T20:30:00",
-    "description": "Une soirée énergique pour la fête de la musique d'Argentan. Le retour de VASKO sur scène après la renaissance du groupe.",
+    "description": "Fête de la musique d'Argentan : le premier concert depuis la reformation du groupe.",
     "image": null,
     "lienMaps": null,
     "type": "fete-musique"
@@ -34,7 +34,7 @@
     "nom": "Fête de la musique d'Esquay-Notre-Dame",
     "lieu": "Esquay-Notre-Dame",
     "date": "2024-06-22T20:30:00",
-    "description": "Performance mémorable le lendemain de la fête de la musique à Esquay-Notre-Dame.",
+    "description": "Le lendemain de la fête de la musique, à Esquay-Notre-Dame.",
     "image": null,
     "lienMaps": null,
     "type": "fete-musique"
@@ -44,7 +44,7 @@
     "nom": "Soirée Rock à Moult",
     "lieu": "Moult",
     "date": "2024-12-01T20:30:00",
-    "description": "Une soirée rock explosive à Moult pour clôturer l'année en beauté.",
+    "description": "Soirée rock à Moult pour finir l'année.",
     "image": null,
     "lienMaps": null,
     "type": "soiree"
@@ -54,7 +54,7 @@
     "nom": "Concert à Mondeville",
     "lieu": "Mondeville",
     "date": "2025-01-30T20:30:00",
-    "description": "Un show énergique pour commencer l'année 2025 à Mondeville.",
+    "description": "Premier concert de 2025, à Mondeville.",
     "image": null,
     "lienMaps": null,
     "type": "soiree"
@@ -64,7 +64,7 @@
     "nom": "Fête de la musique de May-sur-Orne",
     "lieu": "May-sur-Orne",
     "date": "2025-06-21T20:30:00",
-    "description": "Une soirée inoubliable pour la fête de la musique à May-sur-Orne.",
+    "description": "Fête de la musique à May-sur-Orne.",
     "image": null,
     "lienMaps": null,
     "type": "fete-musique"
@@ -74,7 +74,7 @@
     "nom": "Concert à Pont-Audemer",
     "lieu": "Pont-Audemer",
     "date": "2025-07-12T20:30:00",
-    "description": "Un show électrisant pour les fans de Pont-Audemer. Une soirée pleine d'énergie et de rock italien.",
+    "description": "Soirée rock italien à Pont-Audemer.",
     "image": null,
     "lienMaps": null,
     "type": "soiree"
@@ -84,7 +84,7 @@
     "nom": "Soirée Rock à Moult",
     "lieu": "Moult",
     "date": "2025-12-03T20:30:00",
-    "description": "Retour sur scène à Moult pour une soirée mémorable de fin d'année.",
+    "description": "Retour à Moult pour la soirée de fin d'année.",
     "image": null,
     "lienMaps": null,
     "type": "soiree"
@@ -94,7 +94,7 @@
     "nom": "Fête de la musique d'Argences",
     "lieu": "Argences",
     "date": "2026-06-21T20:30:00",
-    "description": "Rendez-vous pour la fête de la musique à Argences ! Venez nombreux pour une soirée rock italien énergique.",
+    "description": "Fête de la musique à Argences.",
     "image": null,
     "lienMaps": "https://maps.app.goo.gl/DNuxG6UBrrDvTutTA",
     "type": "fete-musique"
@@ -104,7 +104,7 @@
     "nom": "Concert au BacBam de Moult",
     "lieu": "Moult",
     "date": "2026-09-26T20:30:00",
-    "description": "Rendez-vous pour une soirée rock au BacBam de Moult ! Venez nombreux pour une performance de VASKO et de nos amis OldBack !",
+    "description": "Soirée rock au BacBam de Moult, avec VASKO et nos amis d'OldBack.",
     "image": null,
     "lienMaps": "https://maps.app.goo.gl/Zy8Q8ncFfww2MhbZ7",
     "type": "soiree"
