@@ -1,74 +1,87 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { AuthService } from '../../../services/auth-service';
-import { LoginFormService } from '../services/login-form-service';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NotificationService } from '../../toasts/notification-service';
-import { CommonModule } from '@angular/common';
+import { Component, inject, input, signal } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CardModule } from 'primeng/card';
-import { DatePickerModule } from 'primeng/datepicker';
-import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
 import { PasswordModule } from 'primeng/password';
-import { Router } from '@angular/router';
+import { MessageModule } from 'primeng/message';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { AuthService } from '../../../services/auth-service';
+import { LoginFormService } from '../services/login-form-service';
+import { NotificationService } from '../../toasts/notification-service';
+import { safeInternalPath } from '../../../utils/url';
 
 @Component({
   selector: 'app-login-form',
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     CardModule,
-    DatePickerModule,
-    TextareaModule,
     ButtonModule,
     FloatLabelModule,
-    InputTextModule, 
-    FormsModule,
-    SelectModule,
-    PasswordModule
+    InputTextModule,
+    PasswordModule,
+    MessageModule,
+    IconFieldModule,
+    InputIconModule
   ],
   templateUrl: './login-form.html',
-  styleUrl: './login-form.css',
+  styleUrl: './login-form.css'
 })
-export class LoginForm implements OnInit{
-
+export class LoginForm {
   private authService = inject(AuthService);
-  private loginFormService = inject(LoginFormService);
   private notification = inject(NotificationService);
   private router = inject(Router);
 
+  /** Page demandée avant la redirection vers la connexion (query param). */
+  readonly redirect = input<string>();
 
-  form!: FormGroup;
-  isLoading = signal(false);
+  protected readonly form = inject(LoginFormService).createForm({});
+  protected readonly isLoading = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
 
-
-  ngOnInit(): void {
-    this.form = this.loginFormService.createForm({} as any)
+  protected invalid(name: 'mail' | 'password'): boolean {
+    const c = this.form.controls[name];
+    return c.invalid && c.touched;
   }
 
-  public onSubmit(){
-    if(this.form.invalid){
+  protected onSubmit(): void {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notification.error("Veuillez remplir les champs correctement")
+      return;
+    }
+    if (this.isLoading()) {
+      return;
     }
 
     this.isLoading.set(true);
+    this.errorMessage.set(null);
 
     this.authService.login(this.form.getRawValue()).subscribe({
       next: () => {
-        this.notification.success("Vous êtes connecté !");
-        this.router.navigate(["/"])
         this.isLoading.set(false);
+        if (!this.authService.isAuthenticated()) {
+          this.errorMessage.set('Réponse du serveur invalide.');
+          return;
+        }
+        this.notification.success('Vous êtes connecté !');
+        this.router.navigateByUrl(safeInternalPath(this.redirect(), '/admin'));
       },
-      error: (err) => {
-          this.notification.error(err.error?.message || 'Erreur lors de la connexion')
-          this.isLoading.set(false);
+      error: (err: HttpErrorResponse) => {
+        this.isLoading.set(false);
+        this.form.controls.password.reset();
+        // Message volontairement générique : ne révèle pas si l'email existe
+        this.errorMessage.set(
+          err.status === 0
+            ? 'Serveur injoignable, réessayez plus tard.'
+            : err.status === 429
+              ? 'Trop de tentatives, patientez quelques minutes.'
+              : 'Email ou mot de passe incorrect.'
+        );
       }
-    })
+    });
   }
-  
-
 }
-

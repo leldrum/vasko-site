@@ -1,47 +1,12 @@
-form {
-  max-width: 40%;
-  margin: 1rem auto;
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.field-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #a1a1aa;
+  margin-bottom: 0.5rem;
 }
 
-h2 {
-    font-size: large;
-    color: yellow;
-    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    display: flex;
-    justify-self: center;
-    flex-direction: column;
+.hint {
+  display: block;
+  color: #71717a;
+  margin-top: 0.5rem;
 }
-
-div {
-  display: flex;
-  gap: 1rem;
-}
-
-div p-floatlabel {
-  flex: 1;
-  width: 100%;
-}
-
-p-select, input {
-  width: 100%;
-}
-
-.btn-classe {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-}
-
-p-button {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-}
-
-
-
-

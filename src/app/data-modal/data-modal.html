@@ -1,16 +1,127 @@
-<div class="mt-60">
-    <p-button 
-        label="Ajouter un concert"
-        (onClick)="link('concert')"
-    />
+<header class="page-header">
+  <h1>Administration</h1>
+  <p>Ajoutez et gérez les contenus du site</p>
+</header>
 
-    <p-button 
-        label="Ajouter une repette"
-        (onClick)="link('repette')"
-    />
+<div class="container">
+  <div class="cards">
+    @for (card of cards; track card.link) {
+      <p-card styleClass="action-card">
+        <ng-template #header>
+          <img [src]="card.image" [alt]="card.title" class="card-img" loading="lazy">
+        </ng-template>
+        <ng-template #title>{{ card.title }}</ng-template>
+        <p class="card-text">{{ card.text }}</p>
+        <ng-template #footer>
+          <a pButton [routerLink]="card.link" [label]="card.label" [icon]="card.icon" class="w-full"></a>
+        </ng-template>
+      </p-card>
+    }
+  </div>
 
-     <p-button 
-        label="Ajouter un media"
-        (onClick)="link('media')"
-    />
+  <p-tabs value="concerts" class="manage">
+    <p-tablist>
+      <p-tab value="concerts"><i class="pi pi-star"></i> Concerts <p-badge [value]="concertStore.concerts().length" severity="secondary" /></p-tab>
+      <p-tab value="rehearsals"><i class="pi pi-headphones"></i> Répétitions <p-badge [value]="rehearsalStore.rehearsals().length" severity="secondary" /></p-tab>
+      <p-tab value="medias"><i class="pi pi-images"></i> Médias <p-badge [value]="mediaStore.medias().length" severity="secondary" /></p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <!-- Concerts -->
+      <p-tabpanel value="concerts">
+        <p-table #tc [value]="concertStore.concerts()" [loading]="concertStore.loading()" [paginator]="true" [rows]="10" [globalFilterFields]="['title', 'city', 'date']" dataKey="id" [tableStyle]="{ 'min-width': '40rem' }" stripedRows>
+          <ng-template #caption>
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <input pInputText type="text" placeholder="Rechercher…" (input)="tc.filterGlobal($any($event.target).value, 'contains')" />
+            </p-iconfield>
+          </ng-template>
+          <ng-template #header>
+            <tr>
+              <th pSortableColumn="date">Date <p-sortIcon field="date" /></th>
+              <th pSortableColumn="title">Titre <p-sortIcon field="title" /></th>
+              <th pSortableColumn="city">Ville <p-sortIcon field="city" /></th>
+              <th>Type</th>
+              <th class="actions-col"></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-c>
+            <tr>
+              <td>{{ toDate(c.date, c.time) ? (toDate(c.date, c.time) | date: "dd/MM/y HH'h'mm") : c.date }}</td>
+              <td>{{ c.title }}</td>
+              <td>{{ c.city }}</td>
+              <td><p-tag [value]="typeLabel(c.type)" severity="secondary" /></td>
+              <td class="actions-col">
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteConcert(c.id, c.title)" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="5" class="empty">Aucun concert.</td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+
+      <!-- Répétitions -->
+      <p-tabpanel value="rehearsals">
+        <p-table [value]="rehearsalStore.rehearsals()" [loading]="rehearsalStore.loading()" [paginator]="true" [rows]="10" dataKey="id" [tableStyle]="{ 'min-width': '32rem' }" stripedRows>
+          <ng-template #header>
+            <tr>
+              <th pSortableColumn="date">Date <p-sortIcon field="date" /></th>
+              <th>Description</th>
+              <th>Médias</th>
+              <th class="actions-col"></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-r>
+            <tr>
+              <td>{{ toDate(r.date) ? (toDate(r.date) | date: 'dd/MM/y') : r.date }}</td>
+              <td>{{ r.description }}</td>
+              <td>{{ r.medias?.length ?? 0 }}</td>
+              <td class="actions-col">
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteRehearsal(r.id, r.date)" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="4" class="empty">Aucune répétition.</td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+
+      <!-- Médias -->
+      <p-tabpanel value="medias">
+        <p-table [value]="mediaStore.views()" [loading]="mediaStore.loading()" [paginator]="true" [rows]="10" dataKey="id" [tableStyle]="{ 'min-width': '36rem' }" stripedRows>
+          <ng-template #header>
+            <tr>
+              <th>Aperçu</th>
+              <th>Description</th>
+              <th>Type</th>
+              <th pSortableColumn="uploadedAt">Ajouté le <p-sortIcon field="uploadedAt" /></th>
+              <th class="actions-col"></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-m>
+            <tr>
+              <td>
+                @if (m.kind === 'image') {
+                  <img [src]="m.url" [alt]="m.description" class="thumb" loading="lazy">
+                } @else {
+                  <span class="thumb thumb-icon"><i [class]="m.kind === 'video' ? 'pi pi-video' : 'pi pi-volume-up'"></i></span>
+                }
+              </td>
+              <td>{{ m.description }}</td>
+              <td><p-tag [value]="m.origin === 'concert' ? 'Concert' : m.origin === 'repetition' ? 'Répétition' : 'Autre'" severity="secondary" /></td>
+              <td>{{ m.uploadedAt ? (m.uploadedAt | date: 'dd/MM/y') : '—' }}</td>
+              <td class="actions-col">
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteMedia(m.id, m.description)" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="5" class="empty">Aucun média.</td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
 </div>

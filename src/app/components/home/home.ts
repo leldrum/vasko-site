@@ -1,122 +1,66 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TagModule } from 'primeng/tag';
 import { PictureCard } from '../picture-card/picture-card';
-import { RehearsalService } from '../../services/rehearsal-service';
-import { RehearsalStore } from '../../stores/rehearsal-store';
-import { ConcertService } from '../../services/concert-service';
 import { ConcertStore } from '../../stores/concert-store';
 import { MediaStore } from '../../stores/media-store';
+import { countdown } from '../../utils/date';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, PictureCard, RouterLink],
+  imports: [RouterLink, DatePipe, ButtonModule, CardModule, SkeletonModule, TagModule, PictureCard],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
 export class Home implements OnInit {
+  protected concerts = inject(ConcertStore);
+  protected medias = inject(MediaStore);
 
-  private readonly youtubeEmbedHost: string = 'www.youtube-nocookie.com';
+  /** Vidéo YouTube (domaine sans cookies, ID fixe). */
+  private static readonly YOUTUBE_ID = 'JGBokIr_tPw';
+  protected readonly youtubeEmbedUrl: SafeResourceUrl;
 
-  private heureConcert: Date | null = new Date("2026-09-26T20:30:00");
-  private dateActuelle: Date = new Date();
-  private stringDecompte: string = "Pas de concert de prévu...";
-  private lieuConcert: string = "au " + " BacBam";
-  private lienMaps: string = "https://maps.app.goo.gl/Zy8Q8ncFfww2MhbZ7";
-  
-  // YouTube video
-  private youtubeVideoId: string = "JGBokIr_tPw";
-  youtubeEmbedUrl: SafeResourceUrl;
-  
-  // Newsletter
-  newsletterEmail: string = '';
-  newsletterMessage: string = '';
-  newsletterStatus: 'success' | 'error' | '' = '';
-  private isSubmitting: boolean = false;
+  private readonly now = signal(Date.now());
 
-  storeRehearsal = inject(RehearsalStore);
-  concert = inject(ConcertStore);
-  media = inject(MediaStore);
+  protected readonly nextConcert = this.concerts.next;
+  protected readonly countdown = computed(() => {
+    const next = this.nextConcert();
+    return next ? countdown(next.date, new Date(this.now())) : '';
+  });
 
-  constructor(private sanitizer: DomSanitizer){
-    this.youtubeEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-      this.buildYouTubeEmbedUrl()
+  protected readonly latestPictures = computed(() => this.medias.images().slice(0, 6));
+
+  protected readonly socials = [
+    { label: 'Instagram', icon: 'pi pi-instagram', url: 'https://www.instagram.com/vasko_music' },
+    { label: 'Facebook', icon: 'pi pi-facebook', url: 'https://www.facebook.com/groups/1428649357427791/' },
+    { label: 'YouTube', icon: 'pi pi-youtube', url: 'https://www.youtube.com/@Vasko-music' }
+  ];
+
+  protected readonly stats = [
+    { value: `${new Date().getFullYear() - 2014}+`, label: "Années d'existence", hint: 'Depuis 2014' },
+    { value: '30+', label: 'Concerts', hint: 'En Normandie' },
+    { value: '1000+', label: 'Fans', hint: 'Qui nous soutiennent' },
+    { value: '100%', label: 'Passion', hint: 'À chaque performance' }
+  ];
+
+  constructor() {
+    const sanitizer = inject(DomSanitizer);
+    // URL construite uniquement à partir de constantes : pas d'entrée utilisateur
+    this.youtubeEmbedUrl = sanitizer.bypassSecurityTrustResourceUrl(
+      `https://www.youtube-nocookie.com/embed/${Home.YOUTUBE_ID}?rel=0&modestbranding=1`
     );
-    if(this.heureConcert !== null && this.dateActuelle < this.heureConcert){
-      this.dateActuelle = new Date();
-      this.stringDecompte = this.reglageCompteur();
-      setInterval(() => {
-        this.dateActuelle = new Date();
-        this.stringDecompte = this.reglageCompteur();
-      }, 1000);
-    }
-    else
-      this.heureConcert = null;
-  }
 
+    const timer = setInterval(() => this.now.set(Date.now()), 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   ngOnInit(): void {
-    this.storeRehearsal.getAllRehearsals();
-    this.storeRehearsal.getRehearsal(100);
-    this.concert.getAllConcerts();
-    this.media.getAllMedias();
-
-  }
-
-  private reglageCompteur(): string {
-    if (this.heureConcert === null) {
-      return "";
-    }
-    let diff = this.heureConcert.getTime() - this.dateActuelle.getTime();
-    const diffJour = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
-    diff -= diffJour * (1000 * 60 * 60 * 24)
-    const diffHeure = Math.max(0, Math.floor(diff / (1000 * 60 * 60)));
-    diff -= diffHeure * (1000 * 60 * 60)
-    const diffMinute = Math.max(0, Math.floor(diff / (1000 * 60)));
-    diff -= diffMinute * (1000 * 60)
-    const diffSeconde = Math.max(0, Math.floor(diff / 1000 ));
-    const deux = (n: number) => String(n).padStart(2, '0');
-    return `${deux(diffJour)}j ${deux(diffHeure)}:${deux(diffMinute)}:${deux(diffSeconde)}`
-  }
-
-  public decompte(): string {
-    return this.stringDecompte;
-  }
-
-  public getHeureConcert(){
-    return this.heureConcert;
-  }
-
-  public getHeureActuelle(){
-    return this.dateActuelle
-  }
-
-  public getLieuConcert(){
-    return this.lieuConcert;
-  }
-
-  public ouvrirMaps(){
-    window.open(this.lienMaps,"_blank");
-  }
-
-  public isSubmittingNewsletter(): boolean {
-    return this.isSubmitting;
-  }
-
-
-  public getYouTubeEmbedUrl(): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(
-      this.buildYouTubeEmbedUrl()
-    );
-  }
-
-  private buildYouTubeEmbedUrl(): string {
-    return `https://${this.youtubeEmbedHost}/embed/${this.youtubeVideoId}?rel=0&modestbranding=1`;
-  }
-
-  public setYouTubeVideoId(videoId: string): void {
-    this.youtubeVideoId = videoId;
+    this.concerts.load();
+    this.medias.load();
   }
 }
- 

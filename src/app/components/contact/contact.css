@@ -1,0 +1,52 @@
+.contact-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+:host ::ng-deep .contact-card {
+  border: 1px solid rgba(255, 254, 3, 0.35);
+  box-shadow: 0 0 40px rgba(255, 254, 3, 0.12);
+}
+
+.hint-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.counter {
+  color: #71717a;
+  white-space: nowrap;
+}
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sent {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.sent .pi {
+  font-size: 3.5rem;
+  color: var(--vasko-yellow);
+}
+
+.sent h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+
+.sent p {
+  color: #a1a1aa;
+  margin: 0 0 1.5rem;
+}

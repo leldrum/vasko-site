@@ -1,135 +1,88 @@
-<div class="min-h-screen bg-black flex items-center justify-center p-4 -mt-10 md:-mt-15">
-  <div class="w-full max-w-2xl">
-    <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="bg-zinc-900 border border-[#fffe03] rounded-2xl shadow-2xl shadow-[#fffe03] p-5 md:p-8 space-y-4 md:space-y-6">
-      
-      <div class="text-center mb-6 md:mb-8">
-        <h2 class="text-2xl md:text-3xl font-bold text-[#fffe03] mb-2">Contactez-nous</h2>
-        <p class="text-gray-400 text-sm md:text-base">Remplissez le formulaire ci-dessous et nous vous répondrons rapidement</p>
-      </div>
+<header class="page-header">
+  <h1>Contactez-nous</h1>
+  <p>Une date, une question, une envie de concert ? Écrivez-nous !</p>
+</header>
 
-      <div class="space-y-2">
-        <label for="subject" class="block text-sm font-semibold text-[#fffe03]">
-          Votre sujet <span class="text-yellow-500">*</span>
-        </label>
-        <input 
-          id="subject" 
-          type="text" 
-          name="subject" 
-          class="w-full px-4 py-3 bg-black border border-[#fffe03] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#fffe03] focus:border-[#fffe03] transition duration-200"
-          placeholder="Ex: Demande d'information"
-          formControlName="subject">
-        @if (contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched) {
-          <div class="text-red-300 text-sm mt-1">
-            Le sujet est requis
-          </div>
-        }
+<div class="contact-page">
+  <p-card styleClass="contact-card">
+    @if (sent()) {
+      <div class="sent">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <h2>Message envoyé !</h2>
+        <p>Merci, nous vous répondrons rapidement.</p>
+        <p-button label="Envoyer un autre message" icon="pi pi-send" [outlined]="true" (onClick)="reset()" />
       </div>
-
-      <div class="space-y-2">
-        <label for="email" class="block text-sm font-semibold text-[#fffe03]">
-          Votre email <span class="text-yellow-500">*</span>
-        </label>
-        <input 
-          id="email" 
-          type="email" 
-          name="email" 
-          class="w-full px-4 py-3 bg-black border border-[#fffe03] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#fffe03] focus:border-[#fffe03] transition duration-200"
-          placeholder="votre.email@example.com"
-          formControlName="email">
-        @if (contactForm.get('email')?.invalid && contactForm.get('email')?.touched) {
-          <div class="text-red-300 text-sm mt-1">
-            @if (contactForm.get('email')?.errors?.['required']) {
-              <span>L'email est requis</span>
-            }
-            @if (contactForm.get('email')?.errors?.['email']) {
-              <span>Email invalide</span>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
+        <div class="form-row">
+          <div>
+            <p-floatlabel variant="on">
+              <p-iconfield>
+                <p-inputicon styleClass="pi pi-user" />
+                <input pInputText id="name" formControlName="name" autocomplete="name" [maxlength]="maxLength.name" [invalid]="invalid('name')" fluid />
+              </p-iconfield>
+              <label for="name">Votre nom *</label>
+            </p-floatlabel>
+            @if (invalid('name')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le nom est requis.</p-message>
             }
           </div>
-        }
-      </div>
 
-      <div class="space-y-2">
-        <label for="name" class="block text-sm font-semibold text-[#fffe03]">
-          Votre nom <span class="text-yellow-500">*</span>
-        </label>
-        <input 
-          id="name" 
-          type="text" 
-          name="name" 
-          class="w-full px-4 py-3 bg-black border border-[#fffe03] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#fffe03] focus:border-[#fffe03] transition duration-200"
-          placeholder="Vasco Rossi"
-          formControlName="name">
-        @if (contactForm.get('name')?.invalid && contactForm.get('name')?.touched) {
-          <div class="text-red-300 text-sm mt-1">
-            Le nom est requis
+          <div>
+            <p-floatlabel variant="on">
+              <p-iconfield>
+                <p-inputicon styleClass="pi pi-at" />
+                <input pInputText id="email" type="email" formControlName="email" autocomplete="email" [maxlength]="maxLength.email" [invalid]="invalid('email')" fluid />
+              </p-iconfield>
+              <label for="email">Votre email *</label>
+            </p-floatlabel>
+            @if (invalid('email')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">
+                {{ form.controls.email.hasError('required') ? "L'email est requis." : 'Email invalide.' }}
+              </p-message>
+            }
           </div>
-        }
-      </div>
+        </div>
 
-      <div class="space-y-2">
-        <label for="request" class="block text-sm font-semibold text-[#fffe03]">
-          Votre demande <span class="text-yellow-500">*</span>
-        </label>
-        <textarea 
-          id="request" 
-          name="request" 
-          rows="5"
-          class="w-full px-4 py-3 bg-black border border-[#fffe03] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#fffe03] focus:border-[#fffe03] transition duration-200 resize-none"
-          placeholder="Décrivez votre demande en détail..."
-          formControlName="request"></textarea>
-        @if (contactForm.get('request')?.invalid && contactForm.get('request')?.touched) {
-          <div class="text-red-300 text-sm mt-1">
-            La demande est requise
-          </div>
-        }
-      </div>
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="subject" formControlName="subject" autocomplete="off" [maxlength]="maxLength.subject" [invalid]="invalid('subject')" fluid />
+            <label for="subject">Sujet *</label>
+          </p-floatlabel>
+          @if (invalid('subject')) {
+            <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le sujet est requis.</p-message>
+          }
+        </div>
 
-      <div class="pt-4">
-        <button 
-          type="submit"
-          [class.opacity-50]="contactForm.invalid || isLoading"
-          [class.cursor-not-allowed]="contactForm.invalid || isLoading"
-          class="w-full bg-[#fffe03] text-black font-bold py-4 px-6 rounded-lg transition-all duration-200"
-          [disabled]="contactForm.invalid || isLoading">
-          <span class="flex items-center justify-center gap-2">
-            @if (isLoading) {
-              <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              <span>Envoi en cours...</span>
+        <div>
+          <p-floatlabel variant="on">
+            <textarea pTextarea id="request" formControlName="request" rows="6" [autoResize]="true" [maxlength]="maxLength.request" [invalid]="invalid('request')" fluid></textarea>
+            <label for="request">Votre demande *</label>
+          </p-floatlabel>
+          <div class="hint-row">
+            @if (invalid('request')) {
+              <p-message severity="error" variant="simple" size="small">Merci de détailler votre demande (10 caractères minimum).</p-message>
             } @else {
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-              </svg>
-              <span>Envoyer le message</span>
+              <span></span>
             }
-          </span>
-        </button>
-      </div>
-
-      @if (formSubmitted) {
-        <div class="bg-green-900 border border-green-500 text-green-200 px-4 py-3 rounded-lg flex items-center gap-3 animate-fade-in">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <p class="font-semibold">Message envoyé avec succès !</p>
+            <small class="counter">{{ form.controls.request.value.length }} / {{ maxLength.request }}</small>
           </div>
         </div>
-      }
 
-      @if (errorMessage) {
-        <div class="bg-red-900 border border-red-500 text-red-200 px-4 py-3 rounded-lg flex items-center gap-3 animate-fade-in">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <p class="font-semibold">Erreur d'envoi</p>
-            <p class="text-sm">{{ errorMessage }}</p>
-          </div>
+        <!-- Honeypot : invisible pour les humains -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Ne pas remplir</label>
+          <input id="website" type="text" formControlName="website" tabindex="-1" autocomplete="off">
         </div>
-      }
-    </form>
-  </div>
+
+        <p-button
+          type="submit"
+          label="Envoyer le message"
+          icon="pi pi-send"
+          [loading]="isLoading()"
+          styleClass="w-full btn-neon"
+          size="large" />
+      </form>
+    }
+  </p-card>
 </div>

@@ -1,9 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { ConcertFormService } from '../services/concert-form-service';
-import { NotificationService } from '../../toasts/notification-service';
-import { ConcertService } from '../../../services/concert-service';
-import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { DatePickerModule } from 'primeng/datepicker';
 import { TextareaModule } from 'primeng/textarea';
@@ -11,81 +8,104 @@ import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { MessageModule } from 'primeng/message';
+import { DividerModule } from 'primeng/divider';
+import { ConcertFormService } from '../services/concert-form-service';
+import { NotificationService } from '../../toasts/notification-service';
+import { ConcertService } from '../../../services/concert-service';
+import { ConcertStore } from '../../../stores/concert-store';
 import { concertType } from '../../../models/enum/concertType';
 
 @Component({
   selector: 'app-concert-form',
   imports: [
-    CommonModule,
     ReactiveFormsModule,
+    RouterLink,
     CardModule,
     DatePickerModule,
     TextareaModule,
     ButtonModule,
     FloatLabelModule,
-    InputTextModule, 
-    FormsModule,
-    SelectModule
+    InputTextModule,
+    SelectModule,
+    MessageModule,
+    DividerModule
   ],
-  standalone: true,
   templateUrl: './concert-form.html',
-  styleUrl: './concert-form.css',
+  styleUrl: './concert-form.css'
 })
-export class ConcertForm implements OnInit {
- 
+export class ConcertForm {
   private concertFormService = inject(ConcertFormService);
   private notification = inject(NotificationService);
   private concertService = inject(ConcertService);
+  private concertStore = inject(ConcertStore);
 
-  public form!: FormGroup;
-  public isLoading = signal(false);
+  protected readonly form = this.concertFormService.createForm({});
+  protected readonly isLoading = signal(false);
 
-  public concertTypeOptions = Object.entries(concertType)
-    .map(([key, value]) => ({
-      value: key,
-      label: value
-    }));
+  protected readonly concertTypeOptions = Object.entries(concertType).map(([key, value]) => ({
+    value: key,
+    label: value.charAt(0).toUpperCase() + value.slice(1)
+  }));
 
-  ngOnInit(): void {
-    this.form = this.concertFormService.createForm({} as any);
+  protected get descriptions() {
+    return this.form.controls.description;
   }
 
-
-  public get descriptions(): FormArray {
-      return this.form.get('description') as FormArray;
-  }
-
-  public addDescription(): void {
+  protected addDescription(): void {
+    if (this.descriptions.length < 10) {
       this.descriptions.push(this.concertFormService.createDescriptionControl());
+    }
   }
 
-  public removeDescription(index: number): void {
-      this.descriptions.removeAt(index);
-  }
-  public getDescriptionControl(index: number): FormControl<string> {
-    return this.descriptions.at(index) as FormControl<string>;
+  protected removeDescription(index: number): void {
+    this.descriptions.removeAt(index);
   }
 
-  public onSubmit(){
-    if(this.form.invalid){
+  protected getDescriptionControl(index: number): FormControl<string> {
+    return this.descriptions.at(index);
+  }
+
+  protected invalid(name: keyof typeof this.form.controls): boolean {
+    const c = this.form.controls[name];
+    return c.invalid && c.touched;
+  }
+
+  protected resetForm(): void {
+    this.form.reset();
+    while (this.descriptions.length > 1) {
+      this.descriptions.removeAt(this.descriptions.length - 1);
+    }
+  }
+
+  protected onSubmit(): void {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notification.error("Veuillez remplir les champs correctement")
+      this.notification.error('Veuillez remplir les champs correctement.');
+      return;
     }
 
     this.isLoading.set(true);
+    const value = this.form.getRawValue();
 
-    this.concertService.create(this.form.getRawValue()).subscribe({
+    this.concertService.create({
+      ...value,
+      title: value.title.trim(),
+      city: value.city.trim(),
+      address: value.address.trim(),
+      link_maps: value.link_maps.trim(),
+      description: value.description.map(d => d.trim()).filter(Boolean)
+    }).subscribe({
       next: () => {
-        this.notification.success("concert créé avec succès !");
-        this.form.reset();
+        this.notification.success('Concert créé avec succès !');
+        this.resetForm();
         this.isLoading.set(false);
+        this.concertStore.load(true);
       },
-      error: (err) => {
-          this.notification.error(err.error?.message || 'Erreur lors de la création')
-          this.isLoading.set(false);
+      error: err => {
+        this.notification.error(err.error?.message || 'Erreur lors de la création.');
+        this.isLoading.set(false);
       }
-    })
+    });
   }
-
-
 }

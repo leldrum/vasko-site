@@ -1,7 +1,27 @@
-<nav class="navbar">
-  <div class="navbar-container">
-    <img class="navbar-logo" src="images/logo.jpg" routerLink="/" alt="Logo">
-    <p-menubar class="navbar-menu" [model]="itemNavbar"></p-menubar>
-    <p-menubar class="navbar-auth" [model]="authItems"></p-menubar>
-  </div>
-</nav>
+<header class="navbar">
+  <p-menubar [model]="items()" class="navbar-menu">
+    <ng-template #start>
+      <a routerLink="/" class="navbar-brand" aria-label="Accueil VASKO">
+        <img class="navbar-logo" src="images/logo.jpg" alt="Logo VASKO" width="56" height="56">
+      </a>
+    </ng-template>
+    <ng-template #end>
+      <div class="navbar-auth">
+        @if (auth.isLoggedIn()) {
+          <a pButton routerLink="/admin" icon="pi pi-sliders-h" label="Gérer" size="small" [outlined]="true"></a>
+          <p-button
+            icon="pi pi-sign-out"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            pTooltip="Déconnexion"
+            tooltipPosition="bottom"
+            ariaLabel="Déconnexion"
+            (onClick)="logout()" />
+        } @else {
+          <a pButton routerLink="/login" icon="pi pi-sign-in" label="Se connecter" size="small" [text]="true" severity="secondary"></a>
+        }
+      </div>
+    </ng-template>
+  </p-menubar>
+</header>

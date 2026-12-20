@@ -1,65 +1,73 @@
-footer {
-    display: flex;
-    justify-content: center;
-    border-top: 4px solid var(--p-primary-color);
-    padding: 2rem;
+.footer {
+  display: flex;
+  justify-content: center;
+  border-top: 3px solid var(--p-primary-color);
+  padding: 2rem 1.25rem;
+  background: #09090b;
 }
 
 .container {
-    max-width: 80rem;
-    width: 100%;
+  max-width: 80rem;
+  width: 100%;
 }
 
 .top,
 .bottom {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 1rem;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
 }
 
-.top {
-    margin-bottom: 1.5rem;
-
-    .logo {
-        height: 3rem;
-    }
-
-    .socials {
-        display: flex;
-        gap: 1.5rem;
-        transform: scale(1.5);
-    }
+.logo {
+  height: 3rem;
+  width: auto;
+  border-radius: 6px;
 }
 
-.line {
-    color: gray;
-    height: 2rem;
+.socials {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.socials ::ng-deep .p-button-icon {
+  font-size: 1.35rem;
+}
+
+.year {
+  color: #a1a1aa;
+  margin: 0;
 }
 
 .bottom {
-    font-size: 0.875rem;
-
-    .links {
-        display: flex;
-        gap: 1rem;
-    }
+  font-size: 0.875rem;
+  color: #a1a1aa;
 }
 
-.socials a:hover,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.links a,
+.contact {
+  transition: color 0.2s;
+}
+
 .links a:hover,
-.contact a:hover {
+.contact:hover {
   color: var(--p-primary-color);
 }
 
 @media (max-width: 640px) {
-    .bottom,
-    .top {
-        flex-direction: column;
-        gap: 1.5rem;
-        
-    }
+  .top,
+  .bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .links {
+    justify-content: center;
+  }
 }
-
-

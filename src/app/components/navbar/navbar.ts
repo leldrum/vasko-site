@@ -1,91 +1,54 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterLink} from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth-service';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { MenubarModule } from 'primeng/menubar';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
+import { AuthService } from '../../services/auth-service';
+import { NotificationService } from '../toasts/notification-service';
+
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, CommonModule, MenubarModule],
+  imports: [RouterLink, MenubarModule, ButtonModule, TooltipModule],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
-export class Navbar implements OnInit {
+export class Navbar {
+  protected auth = inject(AuthService);
+  private notification = inject(NotificationService);
 
-  public itemNavbar: MenuItem[] = [];
-  public authItems: MenuItem[] = [];
-  private lastAuthState: boolean | null = null;
+  private readonly baseItems: MenuItem[] = [
+    {
+      label: 'Le Groupe',
+      icon: 'pi pi-users',
+      items: [
+        { label: 'Notre Histoire', icon: 'pi pi-book', routerLink: '/groupe/histoire' },
+        { label: 'Les Membres', icon: 'pi pi-star', routerLink: '/groupe/membres' }
+      ]
+    },
+    { label: 'Concerts', icon: 'pi pi-calendar', routerLink: '/concert' },
+    { label: 'Galerie', icon: 'pi pi-images', routerLink: '/galerie' },
+    { label: 'Contact', icon: 'pi pi-envelope', routerLink: '/contact' }
+  ];
 
-  constructor(public authService: AuthService) {}
-
-  ngOnInit(): void {
-    this.updateMenuItems();
-    // Mettre à jour quand l'état d'auth change
-    
-    const currentAuthState = this.authService.isAuthenticated();
-    if (currentAuthState !== this.lastAuthState) {
-      this.updateMenuItems();
-    }
-
-  }
-
-  private updateMenuItems(): void {
-    this.lastAuthState = this.authService.isAuthenticated();
-    const baseItems: MenuItem[] = [
-      {
-        label: 'Le Groupe',
-        items: [
-            {
-                label: 'Notre Histoire',
-                routerLink: '/groupe/histoire'
-            },
-            {
-                label: 'Les Membres',
-                routerLink: '/groupe/membres'
-            }
-        ]
-      },
-      {
-          label: 'Concerts',
-          routerLink: "/concert"
-      },
-      {
-          label: 'Galerie',
-          routerLink: "/galerie"
-      },
-      {
-          label: 'Contact',
-          routerLink: "/contact"
-      }
-    ];
-
-    this.itemNavbar = baseItems;
-
-    // Construire les items d'authentification séparés
-    if (this.authService.isAuthenticated()) {
-      this.authItems = [
-        {
-          label: 'Gérer',
-          routerLink: '/admin'
-        },
-        {
-          label: 'Déconnexion',
-          command: () => this.handleLogout()
+  /** Sur mobile, les actions de connexion sont aussi dans le menu déroulant. */
+  protected readonly items = computed<MenuItem[]>(() => [
+    ...this.baseItems,
+    this.auth.isLoggedIn()
+      ? {
+          label: 'Administration',
+          icon: 'pi pi-cog',
+          styleClass: 'mobile-only',
+          items: [
+            { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
+            { label: 'Déconnexion', icon: 'pi pi-sign-out', command: () => this.logout() }
+          ]
         }
-      ];
-    } else {
-      this.authItems = [
-        {
-          label: 'Se Connecter',
-          routerLink: '/login'
-        }
-      ];
-    }
-  }
+      : { label: 'Se connecter', icon: 'pi pi-sign-in', routerLink: '/login', styleClass: 'mobile-only' }
+  ]);
 
-  private handleLogout(): void {
-    this.authService.logout();
-    this.updateMenuItems();
+  protected logout(): void {
+    this.auth.logout('/');
+    this.notification.info('Vous êtes déconnecté.');
   }
-
 }

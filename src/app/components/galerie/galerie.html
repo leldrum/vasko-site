@@ -1,102 +1,95 @@
-<!-- Galerie Header -->
-    <h1 class="text-4xl md:text-6xl font-bold text-[#fffe03] uppercase text-center mb-4 tracking-wide">Galerie</h1>
-    <p class="text-white text-center text-base md:text-lg">Revivez les meilleurs moments de VASKO</p>
-  
+<header class="page-header">
+  <h1>Galerie</h1>
+  <p>Revivez les meilleurs moments de VASKO</p>
+</header>
 
-<!-- Filtres -->
-<div class="bg-zinc-900 py-8 px-4">
-  <div class="max-w-6xl mx-auto">
-    <div class="flex justify-center gap-2 md:gap-4 flex-wrap">
-      @for (filtre of filtres; track filtre.valeur) {
-      
+<div class="container">
+  <div class="filters">
+    <p-selectbutton
+      [options]="filterOptions"
+      [ngModel]="filter()"
+      (ngModelChange)="setFilter($event)"
+      optionLabel="label"
+      optionValue="value"
+      [allowEmpty]="false">
+      <ng-template #item let-option>
+        <i [class]="option.icon" aria-hidden="true"></i>
+        <span>{{ option.label }}</span>
+      </ng-template>
+    </p-selectbutton>
+  </div>
+
+  @if (store.error()) {
+    <p-message severity="warn" icon="pi pi-exclamation-triangle" [text]="store.error()!" />
+  } @else if (store.loading()) {
+    <div class="grid">
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+        <p-skeleton height="100%" styleClass="aspect-square" borderRadius="0.75rem" />
       }
     </div>
-  </div>
-</div>
-
-<!-- Galerie Grille -->
-<div class="bg-black py-20 px-4">
-  <div class="max-w-6xl mx-auto">
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
-      @for (media of this.mediaStore.medias(); track $index) {
-        <app-picture-card 
-          [imageSrc]="media.url" 
-          [imageAlt]="media.description" 
-          [label]="media.description" 
-          [description]="media.description" 
-        >
-        </app-picture-card>
+  } @else if (items().length === 0) {
+    <p-message severity="secondary" icon="pi pi-images" text="Aucun média dans cette catégorie pour le moment." />
+  } @else {
+    <div class="grid">
+      @for (m of items(); track m.id; let i = $index) {
+        <button type="button" class="tile" (click)="open(i)" [attr.aria-label]="'Agrandir : ' + (m.description || 'média ' + (i + 1))">
+          @if (m.kind === 'video') {
+            <video [src]="m.url" muted preload="metadata" playsinline></video>
+            <span class="badge"><i class="pi pi-play" aria-hidden="true"></i></span>
+          } @else {
+            <img [src]="m.url" [alt]="m.description" loading="lazy">
+          }
+          @if (m.description) {
+            <span class="tile-caption">{{ m.description }}</span>
+          }
+        </button>
       }
     </div>
-  </div>
-</div>
-    
-    
-    <!--
-    
-   
-    
-    @if (getFotosFiltrees().length === 0) {
-      <div class="text-center py-16">
-        <p class="text-white text-xl">Aucune photo dans cette catégorie.</p>
-      </div>
-    }
-  </div>
-</div>
+  }
 
-
-@if (lightboxActive && photoSelectionnee) {
-  <div 
-    (click)="fermerLightbox()"
-    class="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
-    <div (click)="$event.stopPropagation()" class="max-w-4xl w-full">
-   
-      <div class="relative mb-4">
-        <img 
-          [src]="photoSelectionnee.image" 
-          [alt]="photoSelectionnee.titre" 
-          class="w-full rounded-lg max-h-[70vh] object-contain">
-        
-        <button 
-          (click)="precedent()"
-          class="absolute left-4 top-1/2 -translate-y-1/2 bg-[#fffe03] text-black p-3 rounded-full hover:scale-110 transition-all duration-300">
-          ←
-        </button>
-        <button 
-          (click)="suivant()"
-          class="absolute right-4 top-1/2 -translate-y-1/2 bg-[#fffe03] text-black p-3 rounded-full hover:scale-110 transition-all duration-300">
-          →
-        </button>
-        
-        <button 
-          (click)="fermerLightbox()"
-          class="absolute top-4 right-4 bg-[#fffe03] text-black p-2 rounded-full hover:scale-110 transition-all duration-300 text-2xl font-bold">
-          ✕
-        </button>
-      </div>
-      
-      <div class="bg-zinc-900 p-6 rounded-lg">
-        <h2 class="text-2xl font-bold text-[#fffe03] mb-2">{{photoSelectionnee.titre}}</h2>
-        <p class="text-white mb-4">{{photoSelectionnee.description}}</p>
-        <div class="flex justify-between items-center flex-wrap gap-4">
-          <div class="text-white">
-            <p class="text-gray-400 text-sm">Date</p>
-            <p class="font-bold">{{photoSelectionnee.date}}</p>
-          </div>
-          <div class="text-white">
-            <p class="text-gray-400 text-sm">Catégorie</p>
-            <p class="font-bold capitalize">{{photoSelectionnee.categorie}}</p>
-          </div>
-          <div class="text-white">
-            <p class="text-gray-400 text-sm">Lieu</p>
-            <p class="font-bold">{{photoSelectionnee.lieu}}</p>
-          </div>
+  @if (audios().length > 0 && filter() === 'tous') {
+    <section class="audios">
+      <h2 class="section-title">Écouter</h2>
+      @for (a of audios(); track a.id) {
+        <div class="audio">
+          <p>{{ a.description || 'Enregistrement' }}</p>
+          <audio [src]="a.url" controls preload="none"></audio>
         </div>
-      </div>
+      }
+    </section>
+  }
+</div>
 
-      
-    </div>
-  </div>
-}
-
- -->
+<p-galleria
+  [value]="items()"
+  [visible]="viewerVisible()"
+  (visibleChange)="viewerVisible.set($event)"
+  [activeIndex]="activeIndex()"
+  (activeIndexChange)="activeIndex.set($event)"
+  [responsiveOptions]="responsiveOptions"
+  [numVisible]="7"
+  [fullScreen]="true"
+  [circular]="true"
+  [showItemNavigators]="true"
+  [showThumbnails]="items().length > 1"
+  [containerStyle]="{ 'max-width': '960px', width: '100%' }">
+  <ng-template #item let-m>
+    @if (m.kind === 'video') {
+      <video class="viewer-media" [src]="m.url" controls autoplay playsinline></video>
+    } @else {
+      <img class="viewer-media" [src]="m.url" [alt]="m.description">
+    }
+  </ng-template>
+  <ng-template #thumbnail let-m>
+    @if (m.kind === 'video') {
+      <div class="thumb thumb-video"><i class="pi pi-video" aria-hidden="true"></i></div>
+    } @else {
+      <img class="thumb" [src]="m.url" [alt]="m.description" loading="lazy">
+    }
+  </ng-template>
+  <ng-template #caption let-m>
+    @if (m.description) {
+      <p class="viewer-caption">{{ m.description }}</p>
+    }
+  </ng-template>
+</p-galleria>

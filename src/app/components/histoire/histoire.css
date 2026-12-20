@@ -1,0 +1,76 @@
+.container {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--vasko-yellow);
+  color: #000;
+  box-shadow: 0 0 14px rgba(255, 254, 3, 0.6);
+}
+
+.marker.current {
+  animation: glow 1.8s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% { box-shadow: 0 0 28px rgba(255, 254, 3, 0.95); }
+}
+
+:host ::ng-deep .p-timeline-event-connector {
+  background: rgba(255, 254, 3, 0.5);
+  width: 3px;
+}
+
+:host ::ng-deep .event-card {
+  border: 1px solid rgba(255, 254, 3, 0.35);
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.year {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--vasko-yellow);
+  line-height: 1;
+}
+
+.event-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.35rem 0 0.6rem;
+}
+
+.event-text {
+  color: #d4d4d8;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  :host ::ng-deep .vasko-timeline .p-timeline-event:nth-child(even) {
+    flex-direction: row;
+  }
+
+  :host ::ng-deep .vasko-timeline .p-timeline-event-opposite {
+    display: none;
+  }
+
+  :host ::ng-deep .vasko-timeline .p-timeline-event-content {
+    text-align: left !important;
+  }
+}

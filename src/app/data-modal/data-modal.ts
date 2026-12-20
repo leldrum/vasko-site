@@ -1,23 +1,129 @@
-import { Component, inject } from '@angular/core';
-import { Button } from 'primeng/button';
-import { Router } from '@angular/router';
-
+import { Component, OnInit, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
+import { ConfirmationService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { TabsModule } from 'primeng/tabs';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { BadgeModule } from 'primeng/badge';
+import { TooltipModule } from 'primeng/tooltip';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
+import { ConcertStore } from '../stores/concert-store';
+import { RehearsalStore } from '../stores/rehearsal-store';
+import { MediaStore } from '../stores/media-store';
+import { ConcertService } from '../services/concert-service';
+import { RehearsalService } from '../services/rehearsal-service';
+import { MediaService } from '../services/media-service';
+import { NotificationService } from '../components/toasts/notification-service';
+import { concertType } from '../models/enum/concertType';
+import { parseDate } from '../utils/date';
 
 @Component({
   selector: 'app-data-modal',
-  imports: [Button],
+  imports: [
+    RouterLink,
+    DatePipe,
+    ButtonModule,
+    CardModule,
+    TabsModule,
+    TableModule,
+    TagModule,
+    BadgeModule,
+    TooltipModule,
+    IconFieldModule,
+    InputIconModule,
+    InputTextModule
+  ],
   templateUrl: './data-modal.html',
-  styleUrl: './data-modal.css',
+  styleUrl: './data-modal.css'
 })
-export class DataModal {
+export class DataModal implements OnInit {
+  protected concertStore = inject(ConcertStore);
+  protected rehearsalStore = inject(RehearsalStore);
+  protected mediaStore = inject(MediaStore);
 
-  private router = inject(Router)
+  private concertService = inject(ConcertService);
+  private rehearsalService = inject(RehearsalService);
+  private mediaService = inject(MediaService);
+  private confirmation = inject(ConfirmationService);
+  private notification = inject(NotificationService);
 
+  protected readonly cards = [
+    {
+      title: 'Concert',
+      image: 'images/concert.png',
+      text: 'Nom, date, lieu, lien Maps et description : tout pour annoncer une date.',
+      link: '/creation/concert',
+      label: 'Créer un concert',
+      icon: 'pi pi-star'
+    },
+    {
+      title: 'Média',
+      image: 'images/media.png',
+      text: 'Une photo, une vidéo ou un son, lié à un concert ou à une répétition.',
+      link: '/creation/media',
+      label: 'Ajouter un média',
+      icon: 'pi pi-images'
+    },
+    {
+      title: 'Répétition',
+      image: 'images/repette.png',
+      text: 'Juste une date et une petite description.',
+      link: '/creation/repette',
+      label: 'Créer une répétition',
+      icon: 'pi pi-headphones'
+    }
+  ];
 
-  public link(chaine: string){
-    this.router.navigate(['/creation/'+ chaine])
+  protected typeLabel(type: string): string {
+    const label = concertType[type as keyof typeof concertType] ?? type;
+    return label ? label.charAt(0).toUpperCase() + label.slice(1) : '—';
   }
 
+  protected toDate(date: unknown, time?: unknown): Date | null {
+    return parseDate(date, time);
+  }
 
-  
+  ngOnInit(): void {
+    this.concertStore.getAllConcerts();
+    this.rehearsalStore.getAllRehearsals();
+    this.mediaStore.getAllMedias();
+  }
+
+  protected deleteConcert(id: number, title: string): void {
+    this.confirmDelete(`le concert « ${title} »`, this.concertService.delete(id), () => this.concertStore.remove(id));
+  }
+
+  protected deleteRehearsal(id: number, date: string): void {
+    this.confirmDelete(`la répétition du ${date}`, this.rehearsalService.delete(id), () => this.rehearsalStore.remove(id));
+  }
+
+  protected deleteMedia(id: number, description: string): void {
+    this.confirmDelete(`le média « ${description || id} »`, this.mediaService.delete(id), () => this.mediaStore.remove(id));
+  }
+
+  private confirmDelete(label: string, request: Observable<unknown>, onDone: () => void): void {
+    this.confirmation.confirm({
+      header: 'Confirmer la suppression',
+      message: `Supprimer définitivement ${label} ? Cette action est irréversible.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
+      acceptButtonProps: { severity: 'danger', icon: 'pi pi-trash' },
+      rejectButtonProps: { severity: 'secondary', outlined: true },
+      accept: () =>
+        request.subscribe({
+          next: () => {
+            onDone();
+            this.notification.success('Élément supprimé.');
+          },
+          error: err => this.notification.error(err.error?.message || 'Suppression impossible.')
+        })
+    });
+  }
 }
