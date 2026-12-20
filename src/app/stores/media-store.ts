@@ -1,4 +1,6 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, TransferState, computed, inject, makeStateKey, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { timeout } from 'rxjs';
 import { MediaService } from '../services/media-service';
 import { Media } from '../models/media-model';
 import { mediaUrl } from '../utils/url';
@@ -39,9 +41,13 @@ function originOf(m: Media): MediaOrigin {
   return 'autre';
 }
 
+const MEDIAS_KEY = makeStateKey<Media[]>('vasko-medias');
+
 @Injectable({ providedIn: 'root' })
 export class MediaStore {
   private mediaService = inject(MediaService);
+  private isServer = isPlatformServer(inject(PLATFORM_ID));
+  private transferState = inject(TransferState);
 
   private _medias = signal<Media[]>([]);
   private _loading = signal<boolean>(false);
@@ -78,11 +84,22 @@ export class MediaStore {
     if ((this._loaded && !force) || this._loading()) {
       return;
     }
+    if (!force && !this.isServer && this.transferState.hasKey(MEDIAS_KEY)) {
+      this._medias.set(this.transferState.get(MEDIAS_KEY, []));
+      this.transferState.remove(MEDIAS_KEY);
+      this._loaded = true;
+      return;
+    }
     this._loading.set(true);
     this._error.set(null);
-    this.mediaService.getAll().subscribe({
+    const request = this.mediaService.getAll();
+    (this.isServer ? request.pipe(timeout(3000)) : request).subscribe({
       next: data => {
-        this._medias.set(Array.isArray(data) ? data : []);
+        const list = Array.isArray(data) ? data : [];
+        if (this.isServer) {
+          this.transferState.set(MEDIAS_KEY, list);
+        }
+        this._medias.set(list);
         this._loaded = true;
         this._loading.set(false);
       },
