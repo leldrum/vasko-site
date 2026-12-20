@@ -1,0 +1,79 @@
+.container {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.name p-tag {
+  margin-left: 0.5rem;
+}
+
+.actions-col {
+  width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  color: #a1a1aa;
+  padding: 2rem !important;
+}
+
+.dialog-form {
+  padding-top: 0.5rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #a1a1aa;
+  margin-bottom: 0.5rem;
+}
+
+.hint {
+  display: block;
+  color: #71717a;
+  margin-top: 0.35rem;
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.cred-intro {
+  color: #d4d4d8;
+  margin: 0 0 1rem;
+}
+
+.cred {
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #09090b;
+  border: 1px solid #3f3f46;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  margin: 0;
+  user-select: all;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

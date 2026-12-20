@@ -1,12 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { User, Userlogin } from '../models/user-model';
+import { User, UserRole, UserSummary, Userlogin } from '../models/user-model';
 
 interface LoginResponse {
   token?: string;
+  user?: UserSummary;
 }
 
 interface JwtPayload {
@@ -15,7 +17,15 @@ interface JwtPayload {
   [key: string]: unknown;
 }
 
+/** Infos d'affichage du compte connecté (aucune donnée sensible). */
+export interface SessionProfile {
+  firstName: string;
+  role: UserRole;
+  mustChangePassword: boolean;
+}
+
 const TOKEN_KEY = 'token';
+const PROFILE_KEY = 'profile';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -26,14 +36,24 @@ export class AuthService {
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly _token = signal<string | null>(this.readValidToken());
+  private readonly _profile = signal<SessionProfile | null>(this._token() ? this.readProfile() : null);
 
   /** Vrai si un token valide (non expiré) est présent. */
   public readonly isLoggedIn = computed(() => this._token() !== null);
+  public readonly profile = this._profile.asReadonly();
+  /** Les droits réels sont vérifiés par l'API : ceci ne sert qu'à l'affichage. */
+  public readonly isAdmin = computed(() => this.isLoggedIn() && this._profile()?.role === 'ADMIN');
+  public readonly mustChangePassword = computed(() => this.isLoggedIn() && !!this._profile()?.mustChangePassword);
 
   constructor() {
-    // Nettoyage d'anciennes données sensibles stockées par les versions précédentes
+    // Nettoyage d'anciennes données stockées par les versions précédentes
     localStorage.removeItem('currentUser');
     this.scheduleExpiry();
+    // Session ouverte avant cette version, ou rôle modifié depuis : on relit le profil
+    if (this._token()) {
+      // Différé : l'intercepteur HTTP injecte AuthService, pas pendant sa construction
+      queueMicrotask(() => this.refreshProfile().subscribe());
+    }
   }
 
   /** Connexion avec email et mot de passe. */
@@ -43,6 +63,13 @@ export class AuthService {
         if (response?.token && AuthService.decode(response.token)) {
           localStorage.setItem(TOKEN_KEY, response.token);
           this._token.set(response.token);
+          if (response.user) {
+            this.setProfile({
+              firstName: response.user.firstName,
+              role: response.user.role,
+              mustChangePassword: !!response.user.mustChangePassword
+            });
+          }
           this.scheduleExpiry();
         }
       })
@@ -53,10 +80,34 @@ export class AuthService {
     return this.http.get<User>(`${this.apiUrl}/me`);
   }
 
+  /** Relit le rôle et l'état du mot de passe depuis l'API. */
+  public refreshProfile(): Observable<User | null> {
+    return this.getCurrentUser().pipe(
+      tap(user =>
+        this.setProfile({
+          firstName: user.firstName,
+          role: user.role,
+          mustChangePassword: !!user.mustChangePassword
+        })
+      ),
+      catchError(() => of(null))
+    );
+  }
+
+  /** À appeler après un changement de mot de passe réussi. */
+  public markPasswordChanged(): void {
+    const p = this._profile();
+    if (p) {
+      this.setProfile({ ...p, mustChangePassword: false });
+    }
+  }
+
   /** Déconnexion : supprime le token et redirige éventuellement. */
   public logout(redirectTo: string | null = '/'): void {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(PROFILE_KEY);
     this._token.set(null);
+    this._profile.set(null);
     if (this.expiryTimer) {
       clearTimeout(this.expiryTimer);
       this.expiryTimer = null;
@@ -80,6 +131,27 @@ export class AuthService {
 
   public isAuthenticated(): boolean {
     return this.getToken() !== null;
+  }
+
+  private setProfile(profile: SessionProfile): void {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    this._profile.set(profile);
+  }
+
+  private readProfile(): SessionProfile | null {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null');
+      if (raw && (raw.role === 'ADMIN' || raw.role === 'MEMBER')) {
+        return {
+          firstName: String(raw.firstName ?? ''),
+          role: raw.role,
+          mustChangePassword: !!raw.mustChangePassword
+        };
+      }
+    } catch {
+      // profil illisible : relu depuis l'API au démarrage
+    }
+    return null;
   }
 
   private readValidToken(): string | null {

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { Home } from './components/home/home';
-import { authGuard, guestGuard } from './guards/auth-guard';
+import { adminGuard, authGuard, guestGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'VASKO | Tribute rock italien à Vasco Rossi' },
@@ -38,32 +38,44 @@ export const routes: Routes = [
   {
     path: 'admin',
     title: 'Administration | VASKO',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./data-modal/data-modal').then(m => m.DataModal)
   },
   {
     path: 'creation/concert',
     title: 'Nouveau concert | VASKO',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/form/concert-form/concert-form').then(m => m.ConcertForm)
   },
   {
     path: 'creation/repette',
     title: 'Nouvelle répétition | VASKO',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/form/reahearsal-form/reahearsal-form').then(m => m.ReahearsalForm)
   },
   {
     path: 'creation/media',
     title: 'Nouveau média | VASKO',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
   },
   {
     path: 'admin/setlist',
     title: 'Setlist | VASKO',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/setlist/setlist').then(m => m.Setlist)
+  },
+  {
+    path: 'admin/comptes',
+    title: 'Comptes | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/accounts/accounts').then(m => m.Accounts)
+  },
+  {
+    path: 'compte/mot-de-passe',
+    title: 'Mot de passe | VASKO',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/change-password/change-password').then(m => m.ChangePassword)
   },
   {
     path: '**',

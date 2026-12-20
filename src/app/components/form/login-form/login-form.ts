@@ -67,8 +67,13 @@ export class LoginForm {
           this.errorMessage.set('Réponse du serveur invalide.');
           return;
         }
+        if (this.authService.mustChangePassword()) {
+          this.notification.info('Choisissez maintenant votre mot de passe personnel.', 'Bienvenue');
+          this.router.navigateByUrl('/compte/mot-de-passe');
+          return;
+        }
         this.notification.success('Vous êtes connecté !');
-        this.router.navigateByUrl(safeInternalPath(this.redirect(), '/admin'));
+        this.router.navigateByUrl(safeInternalPath(this.redirect(), this.authService.isAdmin() ? '/admin' : '/'));
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);

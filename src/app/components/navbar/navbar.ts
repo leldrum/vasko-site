@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { MenubarModule } from 'primeng/menubar';
 import { ButtonModule } from 'primeng/button';
@@ -16,6 +16,7 @@ import { NotificationService } from '../toasts/notification-service';
 export class Navbar {
   protected auth = inject(AuthService);
   private notification = inject(NotificationService);
+  private router = inject(Router);
 
   private readonly baseItems: MenuItem[] = [
     {
@@ -36,17 +37,27 @@ export class Navbar {
     ...this.baseItems,
     this.auth.isLoggedIn()
       ? {
-          label: 'Administration',
+          label: this.auth.isAdmin() ? 'Administration' : 'Mon compte',
           icon: 'pi pi-cog',
           styleClass: 'mobile-only',
           items: [
-            { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
-            { label: 'Setlist', icon: 'pi pi-list', routerLink: '/admin/setlist' },
+            ...(this.auth.isAdmin()
+              ? [
+                  { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
+                  { label: 'Setlist', icon: 'pi pi-list', routerLink: '/admin/setlist' },
+                  { label: 'Comptes', icon: 'pi pi-users', routerLink: '/admin/comptes' }
+                ]
+              : []),
+            { label: 'Mot de passe', icon: 'pi pi-key', routerLink: '/compte/mot-de-passe' },
             { label: 'Déconnexion', icon: 'pi pi-sign-out', command: () => this.logout() }
           ]
         }
       : { label: 'Se connecter', icon: 'pi pi-sign-in', routerLink: '/login', styleClass: 'mobile-only' }
   ]);
+
+  protected goToPassword(): void {
+    this.router.navigateByUrl('/compte/mot-de-passe');
+  }
 
   protected logout(): void {
     this.auth.logout('/');
