@@ -4,12 +4,13 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Song, SongInput } from '../models/song-model';
 
-/** API de la setlist (réservée aux administrateurs). */
+/** API du répertoire de chansons (réservée aux administrateurs). */
 @Injectable({ providedIn: 'root' })
 export class SongService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/songs`;
 
+  /** Répertoire complet, trié par titre côté serveur. */
   public getAll(): Observable<Song[]> {
     return this.http.get<Song[]>(this.apiUrl);
   }
@@ -24,10 +25,5 @@ export class SongService {
 
   public delete(id: number): Observable<string> {
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
-  }
-
-  /** Enregistre l'ordre complet de la setlist. */
-  public reorder(ids: number[]): Observable<Song[]> {
-    return this.http.put<Song[]>(`${this.apiUrl}/order`, { ids });
   }
 }

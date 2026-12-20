@@ -9,7 +9,7 @@
       <div class="navbar-auth">
         @if (auth.isLoggedIn()) {
           @if (auth.isAdmin()) {
-            <a pButton routerLink="/admin/setlist" icon="pi pi-list" label="Setlist" size="small" [text]="true" severity="secondary"></a>
+            <a pButton routerLink="/admin/setlist" icon="pi pi-list" label="Setlists" size="small" [text]="true" severity="secondary"></a>
             <a pButton routerLink="/admin" icon="pi pi-sliders-h" label="Gérer" size="small" [outlined]="true"></a>
           }
           <p-button

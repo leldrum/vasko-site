@@ -44,7 +44,7 @@ export class Navbar {
             ...(this.auth.isAdmin()
               ? [
                   { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
-                  { label: 'Setlist', icon: 'pi pi-list', routerLink: '/admin/setlist' },
+                  { label: 'Setlists', icon: 'pi pi-list', routerLink: '/admin/setlist' },
                   { label: 'Comptes', icon: 'pi pi-users', routerLink: '/admin/comptes' }
                 ]
               : []),

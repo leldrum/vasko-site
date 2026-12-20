@@ -73,9 +73,9 @@ export class DataModal implements OnInit {
     {
       title: 'Setlist',
       image: 'images/concert.png',
-      text: "Ordre des chansons du concert, réglages guitare, chant et basse, export PDF.",
+      text: 'Répertoire des chansons et une setlist par concert : ordre, réglages, export PDF.',
       link: '/admin/setlist',
-      label: 'Gérer la setlist',
+      label: 'Gérer les setlists',
       icon: 'pi pi-list'
     },
     {

@@ -61,9 +61,15 @@ export const routes: Routes = [
   },
   {
     path: 'admin/setlist',
-    title: 'Setlist | VASKO',
+    title: 'Setlists | VASKO',
     canActivate: [adminGuard],
     loadComponent: () => import('./components/setlist/setlist').then(m => m.Setlist)
+  },
+  {
+    path: 'admin/setlist/:id',
+    title: 'Setlist | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/setlist/setlist-detail/setlist-detail').then(m => m.SetlistDetail)
   },
   {
     path: 'admin/comptes',

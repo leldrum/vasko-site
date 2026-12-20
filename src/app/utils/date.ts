@@ -51,3 +51,15 @@ export function countdown(target: Date, now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${p(j)}j ${p(h)}:${p(m)}:${p(s)}`;
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Date locale -> "yyyy-MM-dd" (format des setlists). */
+export function toIsoDate(date: Date | null | undefined): string | null {
+  return date ? `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}` : null;
+}
+
+/** Date locale -> "dd-MM-yyyy" (format des concerts et répétitions de l'API). */
+export function toApiDate(date: Date | null | undefined): string | null {
+  return date ? `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}` : null;
+}

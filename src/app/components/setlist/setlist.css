@@ -4,40 +4,28 @@
   padding: 0 1rem;
 }
 
-.toolbar-end {
+.caption {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
-.saving {
+.hint {
   color: #a1a1aa;
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
-.col-handle {
-  width: 2.5rem;
-  text-align: center;
-}
-
-.handle {
-  cursor: grab;
+.name a {
   color: var(--p-primary-color);
-  padding: 0.5rem;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
-.col-num {
-  width: 3.5rem;
-  font-weight: 700;
-  color: var(--p-primary-color);
-}
-
-.title {
   font-weight: 600;
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
 }
 
 .col-actions {
@@ -48,39 +36,12 @@
 
 .empty {
   text-align: center;
-  padding: 3rem 1rem !important;
+  padding: 2.5rem 1rem !important;
   color: #a1a1aa;
 }
 
-.empty .pi {
-  font-size: 2rem;
-  color: var(--p-primary-color);
-}
-
-.summary {
-  color: #a1a1aa;
-  font-size: 0.875rem;
-}
-
-.dialog-form {
-  padding-top: 0.5rem;
-}
-
-.field-label {
-  display: block;
-  font-size: 0.875rem;
-  color: #a1a1aa;
-  margin-bottom: 0.5rem;
-}
-
-.hint {
-  color: #71717a;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+:host ::ng-deep .p-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }

@@ -1,0 +1,116 @@
+.container {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.head h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  letter-spacing: 0.06em;
+  color: var(--vasko-yellow);
+  line-height: 1;
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  color: #a1a1aa;
+  margin: 0;
+}
+
+.head-actions,
+.toolbar,
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toolbar {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.saving {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+.col-handle {
+  width: 2.5rem;
+  text-align: center;
+}
+
+.handle {
+  cursor: grab;
+  color: var(--p-primary-color);
+  padding: 0.5rem;
+}
+
+.col-num {
+  width: 3rem;
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.title {
+  display: block;
+  font-weight: 600;
+}
+
+.settings {
+  display: block;
+  color: #a1a1aa;
+}
+
+.col-actions {
+  width: 8.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem 1rem !important;
+  color: #a1a1aa;
+}
+
+.empty .pi {
+  font-size: 2rem;
+  color: var(--p-primary-color);
+}
+
+.summary,
+.hint {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+.hint a {
+  color: var(--p-primary-color);
+}
+
+@media (max-width: 640px) {
+  .col-guitar {
+    display: none;
+  }
+
+  .col-handle {
+    width: 2rem;
+    padding-inline: 0.25rem !important;
+  }
+}

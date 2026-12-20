@@ -1,15 +1,18 @@
-import { GUITAR_TYPE_LABELS, Song } from '../../models/song-model';
+import { GUITAR_TYPE_LABELS, SongInput } from '../../models/song-model';
 
 export interface SetlistPdfOptions {
   title: string;
   date: Date | null;
 }
 
+/** Ligne du PDF : chanson du répertoire ou d'une setlist. */
+export type SetlistPdfSong = SongInput;
+
 /**
  * Génère et télécharge le PDF de la setlist, dans l'ordre affiché.
  * jsPDF est chargé à la demande pour ne pas alourdir le site.
  */
-export async function downloadSetlistPdf(songs: Song[], options: SetlistPdfOptions): Promise<void> {
+export async function downloadSetlistPdf(songs: SetlistPdfSong[], options: SetlistPdfOptions): Promise<void> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
 
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
