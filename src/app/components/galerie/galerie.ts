@@ -8,8 +8,6 @@ import { MediaOrigin, MediaStore, MediaView } from '../../stores/media-store';
 
 type Filter = 'tous' | MediaOrigin | 'video';
 
-import { SeoService } from '../../services/seo-service';
-
 @Component({
   selector: 'app-galerie',
   imports: [FormsModule, GalleriaModule, SelectButtonModule, SkeletonModule, MessageModule],
@@ -17,14 +15,6 @@ import { SeoService } from '../../services/seo-service';
   styleUrl: './galerie.css'
 })
 export class Galerie implements OnInit {
-  constructor() {
-    inject(SeoService).update({
-      title: 'Galerie photos et vidéos | VASKO',
-      description: 'Photos et vidéos des concerts et répétitions de VASKO, tribute à Vasco Rossi en Normandie.',
-      path: '/galerie'
-    });
-  }
-
   protected store = inject(MediaStore);
 
   protected readonly filter = signal<Filter>('tous');

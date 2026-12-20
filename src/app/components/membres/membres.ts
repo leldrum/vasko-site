@@ -1,6 +1,4 @@
-import { Component, inject } from '@angular/core';
-
-import { SeoService } from '../../services/seo-service';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-membres',
@@ -9,13 +7,5 @@ import { SeoService } from '../../services/seo-service';
   styleUrl: './membres.css'
 })
 export class Membres {
-  constructor() {
-    inject(SeoService).update({
-      title: 'Les membres | VASKO',
-      description: 'Fabrice au chant, Christophe à la guitare, Fred à la basse et Lélyan à la batterie : les quatre musiciens de VASKO.',
-      path: '/groupe/membres'
-    });
-  }
-
 
 }

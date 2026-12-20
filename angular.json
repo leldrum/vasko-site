@@ -33,23 +33,8 @@
               "raf",
               "rgbcolor",
               "html2canvas",
-              "dompurify",
-              "fflate",
-              "jspdf"
-            ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
-            "security": {
-              "allowedHosts": [
-                "vasko-music.fr",
-                "www.vasko-music.fr",
-                "localhost",
-                "127.0.0.1"
-              ]
-            },
-            "ssr": {
-              "entry": "src/server.ts"
-            }
+              "dompurify"
+            ]
           },
           "configurations": {
             "production": {

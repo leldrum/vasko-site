@@ -15,11 +15,6 @@ export const routes: Routes = [
     loadComponent: () => import('./components/concert/concert').then(m => m.Concert)
   },
   {
-    path: 'concert/:slug',
-    title: 'Concert | VASKO',
-    loadComponent: () => import('./components/concert-detail/concert-detail').then(m => m.ConcertDetail)
-  },
-  {
     path: 'groupe/histoire',
     title: 'Notre histoire | VASKO',
     loadComponent: () => import('./components/histoire/histoire').then(m => m.Histoire)

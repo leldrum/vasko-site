@@ -1,5 +1,4 @@
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -23,7 +22,6 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private apiUrl = `${environment.apiUrl}/users`;
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -33,18 +31,16 @@ export class AuthService {
   public readonly isLoggedIn = computed(() => this._token() !== null);
 
   constructor() {
-    if (this.isBrowser) {
-      // Nettoyage d'anciennes données sensibles stockées par les versions précédentes
-      localStorage.removeItem('currentUser');
-      this.scheduleExpiry();
-    }
+    // Nettoyage d'anciennes données sensibles stockées par les versions précédentes
+    localStorage.removeItem('currentUser');
+    this.scheduleExpiry();
   }
 
   /** Connexion avec email et mot de passe. */
   public login(credentials: Userlogin): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
-        if (this.isBrowser && response?.token && AuthService.decode(response.token)) {
+        if (response?.token && AuthService.decode(response.token)) {
           localStorage.setItem(TOKEN_KEY, response.token);
           this._token.set(response.token);
           this.scheduleExpiry();
@@ -59,9 +55,7 @@ export class AuthService {
 
   /** Déconnexion : supprime le token et redirige éventuellement. */
   public logout(redirectTo: string | null = '/'): void {
-    if (this.isBrowser) {
-      localStorage.removeItem(TOKEN_KEY);
-    }
+    localStorage.removeItem(TOKEN_KEY);
     this._token.set(null);
     if (this.expiryTimer) {
       clearTimeout(this.expiryTimer);
@@ -89,10 +83,6 @@ export class AuthService {
   }
 
   private readValidToken(): string | null {
-    // Pas de session pendant le rendu serveur : les pages publiques sont anonymes
-    if (!this.isBrowser) {
-      return null;
-    }
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token || AuthService.isExpired(token)) {
       localStorage.removeItem(TOKEN_KEY);

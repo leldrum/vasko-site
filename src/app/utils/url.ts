@@ -19,8 +19,7 @@ export function mediaUrl(url: string | null | undefined): string | null {
     return null;
   }
   if (/^https?:\/\//i.test(url)) {
-    // Supprime les doubles "/" dans le chemin (ex : https://api.x.fr//medias/...)
-    return safeExternalUrl(url.replace(/([^:/])\/{2,}/g, '$1/'));
+    return safeExternalUrl(url);
   }
   if (url.startsWith('/') && !url.startsWith('//')) {
     return `${environment.apiUrl}${url}`;

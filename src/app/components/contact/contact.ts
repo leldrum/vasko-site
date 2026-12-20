@@ -15,8 +15,6 @@ import { NotificationService } from '../toasts/notification-service';
 /** Délai minimum (ms) entre l'affichage et l'envoi : bloque les robots trop rapides. */
 const MIN_FILL_DELAY = 3000;
 
-import { SeoService } from '../../services/seo-service';
-
 @Component({
   selector: 'app-contact',
   imports: [
@@ -34,14 +32,6 @@ import { SeoService } from '../../services/seo-service';
   styleUrl: './contact.css'
 })
 export class Contact {
-  constructor() {
-    inject(SeoService).update({
-      title: 'Contact et réservation | VASKO',
-      description: 'Réservez VASKO pour une soirée, une fête de la musique, un festival ou un événement privé, ou posez-nous une question.',
-      path: '/contact'
-    });
-  }
-
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private notification = inject(NotificationService);
