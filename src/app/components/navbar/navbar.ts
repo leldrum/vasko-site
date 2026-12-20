@@ -41,6 +41,7 @@ export class Navbar {
           styleClass: 'mobile-only',
           items: [
             { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
+            { label: 'Setlist', icon: 'pi pi-list', routerLink: '/admin/setlist' },
             { label: 'Déconnexion', icon: 'pi pi-sign-out', command: () => this.logout() }
           ]
         }
