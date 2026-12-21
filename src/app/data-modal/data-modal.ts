@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -19,6 +19,7 @@ import { MediaStore } from '../stores/media-store';
 import { ConcertService } from '../services/concert-service';
 import { RehearsalService } from '../services/rehearsal-service';
 import { MediaService } from '../services/media-service';
+import { NewsletterService, NewsletterStats } from '../services/newsletter-service';
 import { NotificationService } from '../components/toasts/notification-service';
 import { concertType } from '../models/enum/concertType';
 import { parseDate } from '../utils/date';
@@ -52,6 +53,11 @@ export class DataModal implements OnInit {
   private mediaService = inject(MediaService);
   private confirmation = inject(ConfirmationService);
   private notification = inject(NotificationService);
+  private newsletter = inject(NewsletterService);
+
+  /** Abonnés aux alertes concerts (null tant que non chargé ou en cas d'erreur). */
+  protected readonly newsletterStats = signal<NewsletterStats | null>(null);
+  protected readonly newsletterError = signal(false);
 
   protected readonly cards = [
     {
@@ -73,9 +79,9 @@ export class DataModal implements OnInit {
     {
       title: 'Setlist',
       image: 'images/concert.png',
-      text: "Ordre des chansons du concert, réglages guitare, chant et basse, export PDF.",
+      text: 'Répertoire des chansons et une setlist par concert : ordre, réglages, export PDF.',
       link: '/admin/setlist',
-      label: 'Gérer la setlist',
+      label: 'Gérer les setlists',
       icon: 'pi pi-list'
     },
     {
@@ -109,6 +115,10 @@ export class DataModal implements OnInit {
     this.concertStore.getAllConcerts();
     this.rehearsalStore.getAllRehearsals();
     this.mediaStore.getAllMedias();
+    this.newsletter.stats().subscribe({
+      next: stats => this.newsletterStats.set(stats),
+      error: () => this.newsletterError.set(true)
+    });
   }
 
   protected deleteConcert(id: number, title: string): void {

@@ -28,8 +28,9 @@ export class ConcertService {
         return this.http.delete<Concert>(`${this.apiUrl}/${id}`);
     }
 
-    public update(id: number, concert: Concert){
-        return this.http.put<Concert>(`${this.apiUrl}/${id}`, concert)
+    /** Remplace les champs du concert (dates "dd-MM-yyyy", heure "HH:mm", type = clé de l'enum). */
+    public update(id: number, concert: ConcertCreate): Observable<Concert> {
+        return this.http.put<Concert>(`${this.apiUrl}/${id}`, concert);
     }
 
 }

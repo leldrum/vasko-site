@@ -12,7 +12,8 @@ export interface Song {
   vocalSetting: string | null;
   bassSetting: string | null;
   guitarType: GuitarType;
-  position: number;
+  /** Ancien ordre unique, plus utilisé depuis les setlists multiples. */
+  position?: number;
 }
 
 export interface SongInput {
@@ -21,4 +22,9 @@ export interface SongInput {
   vocalSetting: string | null;
   bassSetting: string | null;
   guitarType: GuitarType;
+}
+
+/** Tri du répertoire par titre, insensible à la casse et aux accents. */
+export function compareSongTitles(a: { title: string }, b: { title: string }): number {
+  return a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' });
 }

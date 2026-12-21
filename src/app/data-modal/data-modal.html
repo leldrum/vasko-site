@@ -19,6 +19,20 @@
     }
   </div>
 
+  <div class="newsletter-stats" role="status">
+    <i class="pi pi-bell" aria-hidden="true"></i>
+    @if (newsletterStats(); as s) {
+      <span><strong>{{ s.confirmed }}</strong> abonné{{ s.confirmed > 1 ? 's' : '' }} confirmé{{ s.confirmed > 1 ? 's' : '' }} aux alertes concerts</span>
+      @if (s.pending > 0) {
+        <span class="muted">({{ s.pending }} en attente de confirmation)</span>
+      }
+    } @else if (newsletterError()) {
+      <span class="muted">Nombre d'abonnés aux alertes concerts indisponible.</span>
+    } @else {
+      <span class="muted">Chargement des abonnés…</span>
+    }
+  </div>
+
   <p-tabs value="concerts" class="manage">
     <p-tablist>
       <p-tab value="concerts"><i class="pi pi-star"></i> Concerts <p-badge [value]="concertStore.concerts().length" severity="secondary" /></p-tab>
@@ -51,7 +65,8 @@
               <td>{{ c.city }}</td>
               <td><p-tag [value]="typeLabel(c.type)" severity="secondary" /></td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteConcert(c.id, c.title)" />
+                <a pButton [routerLink]="['/modification/concert', c.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier le concert ' + c.title"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer le concert ' + c.title" (onClick)="deleteConcert(c.id, c.title)" />
               </td>
             </tr>
           </ng-template>
@@ -78,7 +93,8 @@
               <td>{{ r.description }}</td>
               <td>{{ r.medias?.length ?? 0 }}</td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteRehearsal(r.id, r.date)" />
+                <a pButton [routerLink]="['/modification/repette', r.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier la répétition du ' + r.date"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer la répétition du ' + r.date" (onClick)="deleteRehearsal(r.id, r.date)" />
               </td>
             </tr>
           </ng-template>
@@ -104,7 +120,7 @@
             <tr>
               <td>
                 @if (m.kind === 'image') {
-                  <img [src]="m.url" [alt]="m.description" class="thumb" loading="lazy">
+                  <img [src]="m.thumbUrl" [alt]="m.description" class="thumb" loading="lazy">
                 } @else {
                   <span class="thumb thumb-icon"><i [class]="m.kind === 'video' ? 'pi pi-video' : 'pi pi-volume-up'"></i></span>
                 }
@@ -113,7 +129,8 @@
               <td><p-tag [value]="m.origin === 'concert' ? 'Concert' : m.origin === 'repetition' ? 'Répétition' : 'Autre'" severity="secondary" /></td>
               <td>{{ m.uploadedAt ? (m.uploadedAt | date: 'dd/MM/y') : '—' }}</td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteMedia(m.id, m.description)" />
+                <a pButton [routerLink]="['/modification/media', m.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier le média ' + m.description"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer le média ' + m.description" (onClick)="deleteMedia(m.id, m.description)" />
               </td>
             </tr>
           </ng-template>

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../testing/test-providers';
 
 import { Navbar } from './navbar';
 
@@ -8,7 +9,8 @@ describe('Navbar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Navbar]
+      imports: [Navbar],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('Navbar', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });

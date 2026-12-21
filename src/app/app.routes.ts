@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/contact/contact').then(m => m.Contact)
   },
   {
+    path: 'reserver',
+    title: 'Réserver le groupe | VASKO',
+    loadComponent: () => import('./components/reserver/reserver').then(m => m.Reserver)
+  },
+  {
     path: 'concert',
     title: 'Concerts | VASKO',
     loadComponent: () => import('./components/concert/concert').then(m => m.Concert)
@@ -28,6 +33,18 @@ export const routes: Routes = [
     path: 'galerie',
     title: 'Galerie | VASKO',
     loadComponent: () => import('./components/galerie/galerie').then(m => m.Galerie)
+  },
+  {
+    path: 'newsletter/confirmer',
+    title: 'Alertes concerts | VASKO',
+    data: { action: 'confirmer' },
+    loadComponent: () => import('./components/newsletter/newsletter-token/newsletter-token').then(m => m.NewsletterToken)
+  },
+  {
+    path: 'newsletter/desinscription',
+    title: 'Désinscription | VASKO',
+    data: { action: 'desinscription' },
+    loadComponent: () => import('./components/newsletter/newsletter-token/newsletter-token').then(m => m.NewsletterToken)
   },
   {
     path: 'login',
@@ -60,10 +77,34 @@ export const routes: Routes = [
     loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
   },
   {
+    path: 'modification/concert/:id',
+    title: 'Modifier un concert | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/concert-form/concert-form').then(m => m.ConcertForm)
+  },
+  {
+    path: 'modification/repette/:id',
+    title: 'Modifier une répétition | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/reahearsal-form/reahearsal-form').then(m => m.ReahearsalForm)
+  },
+  {
+    path: 'modification/media/:id',
+    title: 'Modifier un média | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
+  },
+  {
     path: 'admin/setlist',
-    title: 'Setlist | VASKO',
+    title: 'Setlists | VASKO',
     canActivate: [adminGuard],
     loadComponent: () => import('./components/setlist/setlist').then(m => m.Setlist)
+  },
+  {
+    path: 'admin/setlist/:id',
+    title: 'Setlist | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/setlist/setlist-detail/setlist-detail').then(m => m.SetlistDetail)
   },
   {
     path: 'admin/comptes',

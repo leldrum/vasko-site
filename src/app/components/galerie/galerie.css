@@ -11,6 +11,13 @@
   margin-bottom: 2rem;
 }
 
+/* Petits écrans : les boutons passent à la ligne au lieu de déborder */
+.filters ::ng-deep .p-selectbutton {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
 .filters ::ng-deep .p-togglebutton-content {
   gap: 0.4rem;
 }

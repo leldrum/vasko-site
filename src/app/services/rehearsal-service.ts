@@ -28,7 +28,8 @@ export class RehearsalService {
         return this.http.delete<Rehearsal>(`${this.apiUrl}/${id}`);
     }
 
-    public update(id: number, rehearsal: Rehearsal): Observable<Rehearsal> {
+    /** Date "dd-MM-yyyy" et description. */
+    public update(id: number, rehearsal: RehearsalCreate): Observable<Rehearsal> {
         return this.http.put<Rehearsal>(`${this.apiUrl}/${id}`, rehearsal);
     }
 }

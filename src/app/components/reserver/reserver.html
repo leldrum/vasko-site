@@ -1,0 +1,114 @@
+<header class="page-header">
+  <h1>Réserver VASKO</h1>
+  <p>Pour les organisateurs de soirées, fêtes de la musique, festivals et événements privés.</p>
+</header>
+
+<div class="page">
+  <section class="facts" aria-label="Le groupe en bref">
+    <ul>
+      <li><i class="pi pi-star" aria-hidden="true"></i> Cover band de Vasco Rossi, le rockeur italien</li>
+      <li><i class="pi pi-users" aria-hidden="true"></i> 4 musiciens : chant, guitare, basse, batterie</li>
+      <li><i class="pi pi-map-marker" aria-hidden="true"></i> Basé dans le Calvados, joue en Normandie</li>
+      <li><i class="pi pi-calendar" aria-hidden="true"></i> Fondé en 2014, reformé fin 2023</li>
+    </ul>
+    <p class="links">
+      <a routerLink="/concert">Nos concerts</a> · <a routerLink="/galerie">La galerie</a> · <a routerLink="/groupe/membres">Les membres</a>
+    </p>
+  </section>
+
+  <p-card styleClass="booking-card">
+    @if (sent()) {
+      <div class="sent">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <h2>Demande envoyée !</h2>
+        <p>Merci, nous vous répondrons par email.</p>
+        <p-button label="Faire une autre demande" icon="pi pi-send" [outlined]="true" (onClick)="reset()" />
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
+        <p class="required-hint">Les champs marqués * sont obligatoires.</p>
+
+        <div class="form-row">
+          <div>
+            <p-floatlabel variant="on">
+              <input pInputText id="r-name" formControlName="name" autocomplete="name" maxlength="100" [invalid]="invalid('name')" fluid />
+              <label for="r-name">Votre nom *</label>
+            </p-floatlabel>
+            @if (invalid('name')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le nom est requis.</p-message>
+            }
+          </div>
+          <div>
+            <p-floatlabel variant="on">
+              <input pInputText id="r-email" type="email" formControlName="email" autocomplete="email" maxlength="254" [invalid]="invalid('email')" fluid />
+              <label for="r-email">Votre email *</label>
+            </p-floatlabel>
+            @if (invalid('email')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">
+                {{ form.controls.email.hasError('required') ? "L'email est requis." : 'Email invalide.' }}
+              </p-message>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <p-floatlabel variant="on">
+              <input pInputText id="r-phone" type="tel" formControlName="phone" autocomplete="tel" maxlength="30" [invalid]="invalid('phone')" fluid />
+              <label for="r-phone">Téléphone (facultatif)</label>
+            </p-floatlabel>
+            @if (invalid('phone')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">Chiffres, espaces et + uniquement.</p-message>
+            }
+          </div>
+          <div>
+            <p-floatlabel variant="on">
+              <p-select inputId="r-type" formControlName="eventType" [options]="eventTypes" optionLabel="label" optionValue="value" [invalid]="invalid('eventType')" [fluid]="true" appendTo="body" />
+              <label for="r-type">Type d'événement *</label>
+            </p-floatlabel>
+            @if (invalid('eventType')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">Choisissez un type d'événement.</p-message>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <p-floatlabel variant="on">
+            <p-datepicker inputId="r-date" formControlName="date" dateFormat="dd/mm/yy" [minDate]="today" [showIcon]="true" iconDisplay="input" [showButtonBar]="true" [fluid]="true" appendTo="body" />
+            <label for="r-date">Date souhaitée</label>
+          </p-floatlabel>
+          <div>
+            <p-floatlabel variant="on">
+              <input pInputText id="r-city" formControlName="city" autocomplete="address-level2" maxlength="100" [invalid]="invalid('city')" fluid />
+              <label for="r-city">Ville *</label>
+            </p-floatlabel>
+            @if (invalid('city')) {
+              <p-message severity="error" variant="simple" size="small" styleClass="field-error">La ville est requise.</p-message>
+            }
+          </div>
+        </div>
+
+        <p-floatlabel variant="on">
+          <p-inputnumber inputId="r-people" formControlName="people" [min]="1" [max]="100000" [useGrouping]="false" [fluid]="true" />
+          <label for="r-people">Nombre de personnes (environ)</label>
+        </p-floatlabel>
+
+        <div>
+          <p-floatlabel variant="on">
+            <textarea pTextarea id="r-message" formControlName="message" rows="5" [autoResize]="true" [maxlength]="maxMessage" fluid></textarea>
+            <label for="r-message">Message (lieu, horaires, matériel sur place…)</label>
+          </p-floatlabel>
+          <small class="counter">{{ form.controls.message.value?.length ?? 0 }} / {{ maxMessage }}</small>
+        </div>
+
+        <!-- Honeypot : invisible pour les humains -->
+        <div class="hp" aria-hidden="true">
+          <label for="r-website">Ne pas remplir</label>
+          <input id="r-website" type="text" formControlName="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p-button type="submit" label="Envoyer la demande" icon="pi pi-send" [loading]="isLoading()" styleClass="w-full btn-neon" size="large" />
+      </form>
+    }
+  </p-card>
+</div>

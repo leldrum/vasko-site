@@ -136,7 +136,8 @@ export class ConcertStore {
     }
     const descriptions = (Array.isArray(c.description) ? c.description : [c.description])
       .filter((d): d is string => typeof d === 'string' && d.trim().length > 0);
-    const image = c.medias?.map(m => mediaUrl(m.url)).find(u => u !== null) ?? null;
+    // Miniature si disponible (affichage en vignette), sinon le fichier d'origine
+    const image = c.medias?.map(m => mediaUrl(m.thumbnailUrl) ?? mediaUrl(m.url)).find(u => u !== null) ?? null;
     return {
       key: `api-${c.id}`,
       id: c.id,

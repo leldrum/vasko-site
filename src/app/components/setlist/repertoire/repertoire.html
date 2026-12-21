@@ -1,0 +1,111 @@
+@if (loadError(); as err) {
+  <p-message severity="error" icon="pi pi-times-circle" styleClass="mb-4">
+    {{ err }}
+    <p-button label="Réessayer" [text]="true" size="small" (onClick)="load()" />
+  </p-message>
+}
+
+<p-table
+  #tr
+  [value]="songs()"
+  [loading]="loading()"
+  dataKey="id"
+  [globalFilterFields]="['title', 'guitarSetting', 'vocalSetting', 'bassSetting']"
+  [tableStyle]="{ 'min-width': '48rem' }"
+  stripedRows>
+  <ng-template #caption>
+    <div class="caption">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input pInputText type="text" placeholder="Rechercher une chanson…" aria-label="Rechercher une chanson" (input)="tr.filterGlobal($any($event.target).value, 'contains')" />
+      </p-iconfield>
+      <p-button label="Ajouter une chanson" icon="pi pi-plus" (onClick)="openCreate()" />
+    </div>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="title">Chanson <p-sortIcon field="title" /></th>
+      <th>Réglage guitare</th>
+      <th>Réglage chant</th>
+      <th>Réglage basse</th>
+      <th pSortableColumn="guitarType">Guitare <p-sortIcon field="guitarType" /></th>
+      <th class="col-actions"><span class="sr-only">Actions</span></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-song>
+    <tr>
+      <td class="title">{{ song.title }}</td>
+      <td>{{ song.guitarSetting || '—' }}</td>
+      <td>{{ song.vocalSetting || '—' }}</td>
+      <td>{{ song.bassSetting || '—' }}</td>
+      <td>
+        <p-tag [value]="guitarLabel(song)" [severity]="song.guitarType === 'JACKSON' ? 'warn' : 'info'" [rounded]="true" />
+      </td>
+      <td class="col-actions">
+        <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" [ariaLabel]="'Modifier ' + song.title" pTooltip="Modifier" (onClick)="openEdit(song)" />
+        <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" [ariaLabel]="'Supprimer ' + song.title" pTooltip="Supprimer" (onClick)="remove(song)" />
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="6" class="empty">Le répertoire est vide. Ajoutez une première chanson.</td>
+    </tr>
+  </ng-template>
+  <ng-template #summary>
+    @if (songs().length > 0) {
+      <div class="summary">
+        {{ songs().length }} chanson{{ songs().length > 1 ? 's' : '' }}
+        · Jackson : {{ guitarCount().jackson }}
+        · Grosse Berta : {{ guitarCount().berta }}
+      </div>
+    }
+  </ng-template>
+</p-table>
+
+<p-dialog
+  [header]="editing() ? 'Modifier la chanson' : 'Nouvelle chanson'"
+  [visible]="dialogVisible()"
+  (visibleChange)="dialogVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }">
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-grid pt-2" novalidate>
+    <div>
+      <p-floatlabel variant="on">
+        <input pInputText id="song-title" formControlName="title" maxlength="150" autocomplete="off" [invalid]="invalid('title')" fluid />
+        <label for="song-title">Nom de la chanson *</label>
+      </p-floatlabel>
+      @if (invalid('title')) {
+        <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le nom de la chanson est requis.</p-message>
+      }
+    </div>
+
+    <div>
+      <span class="field-label" id="guitar-type-label">Type de guitare *</span>
+      <p-selectbutton [options]="guitarOptions" formControlName="guitarType" optionLabel="label" optionValue="value" [allowEmpty]="false" ariaLabelledBy="guitar-type-label" />
+    </div>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="guitar-setting" formControlName="guitarSetting" maxlength="255" autocomplete="off" fluid />
+      <label for="guitar-setting">Réglage guitare</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="vocal-setting" formControlName="vocalSetting" maxlength="255" autocomplete="off" fluid />
+      <label for="vocal-setting">Réglage chant</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="bass-setting" formControlName="bassSetting" maxlength="255" autocomplete="off" fluid />
+      <label for="bass-setting">Réglage basse</label>
+    </p-floatlabel>
+
+    <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
+  </form>
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="dialogVisible.set(false)" />
+    <p-button (onClick)="save()" [label]="editing() ? 'Enregistrer' : 'Ajouter'" icon="pi pi-check" [loading]="saving()" />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,154 @@
+<div class="container">
+  <a pButton routerLink="/admin/setlist" label="Toutes les setlists" icon="pi pi-arrow-left" [text]="true" size="small" class="mt-6 mb-3"></a>
+
+  @if (loading() && !setlist()) {
+    <p-skeleton width="18rem" height="3rem" styleClass="mb-3" />
+    <p-skeleton height="20rem" borderRadius="0.75rem" />
+  } @else if (loadError(); as err) {
+    <p-message severity="error" icon="pi pi-times-circle">
+      {{ err }}
+      <p-button label="Réessayer" [text]="true" size="small" (onClick)="reload()" />
+    </p-message>
+  } @else if (setlist(); as s) {
+    <header class="head">
+      <div>
+        <h1>{{ s.name }}</h1>
+        <p class="meta">
+          @if (date(); as d) {
+            <span><i class="pi pi-calendar" aria-hidden="true"></i> <span class="first-upper">{{ d | date: 'EEEE d MMMM y' }}</span></span>
+          }
+          @if (s.concertTitle) {
+            <span><i class="pi pi-star" aria-hidden="true"></i> {{ s.concertTitle }}</span>
+          }
+          <span><i class="pi pi-list" aria-hidden="true"></i> {{ songs().length }} chanson{{ songs().length > 1 ? 's' : '' }}</span>
+        </p>
+      </div>
+      <div class="head-actions">
+        <p-button label="Nom, date, concert" icon="pi pi-pencil" [outlined]="true" size="small" (onClick)="infoVisible.set(true)" />
+        <p-button label="Dupliquer" icon="pi pi-copy" [outlined]="true" severity="secondary" size="small" [disabled]="saving()" (onClick)="duplicate()" />
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <p-button label="Ajouter des chansons" icon="pi pi-plus" [disabled]="saving()" (onClick)="openAdd()" />
+      <div class="toolbar-end">
+        @if (saving()) {
+          <span class="saving" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Enregistrement…</span>
+        }
+        <p-button label="Exporter en PDF" icon="pi pi-file-pdf" [outlined]="true" [disabled]="songs().length === 0" (onClick)="openPdf()" />
+      </div>
+    </div>
+
+    <p-table [value]="songs()" dataKey="songId" (onRowReorder)="onRowReorder($event)" stripedRows>
+      <ng-template #header>
+        <tr>
+          <th class="col-handle"><span class="sr-only">Déplacer</span></th>
+          <th class="col-num">N°</th>
+          <th>Chanson</th>
+          <th class="col-guitar">Guitare</th>
+          <th class="col-actions"><span class="sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-song let-index="rowIndex">
+        <tr [pReorderableRow]="index">
+          <td class="col-handle">
+            <span class="pi pi-bars handle" pReorderableRowHandle pTooltip="Glisser pour déplacer" aria-hidden="true"></span>
+          </td>
+          <td class="col-num">{{ index + 1 }}</td>
+          <td>
+            <span class="title">{{ song.title }}</span>
+            @if (settings(song); as st) {
+              <small class="settings">{{ st }}</small>
+            }
+          </td>
+          <td class="col-guitar">
+            <p-tag [value]="guitarLabel(song)" [severity]="song.guitarType === 'JACKSON' ? 'warn' : 'info'" [rounded]="true" />
+          </td>
+          <td class="col-actions">
+            <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" severity="secondary" [disabled]="index === 0 || saving()" [ariaLabel]="'Monter ' + song.title" pTooltip="Monter" (onClick)="move(index, -1)" />
+            <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" severity="secondary" [disabled]="index === songs().length - 1 || saving()" [ariaLabel]="'Descendre ' + song.title" pTooltip="Descendre" (onClick)="move(index, 1)" />
+            <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" severity="danger" [disabled]="saving()" [ariaLabel]="'Retirer ' + song.title + ' de la setlist'" pTooltip="Retirer de la setlist" (onClick)="removeSong(song)" />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="empty">
+            <i class="pi pi-list" aria-hidden="true"></i>
+            <p>Cette setlist est vide. Ajoutez des chansons depuis le répertoire.</p>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #summary>
+        @if (songs().length > 0) {
+          <div class="summary">
+            Jackson : {{ guitarCount().jackson }} · Grosse Berta : {{ guitarCount().berta }}
+          </div>
+        }
+      </ng-template>
+    </p-table>
+  }
+</div>
+
+<app-setlist-info-dialog [(visible)]="infoVisible" [setlist]="info()" (saved)="onInfoSaved($event)" />
+
+<!-- Ajout depuis le répertoire -->
+<p-dialog
+  header="Ajouter des chansons"
+  [visible]="addVisible()"
+  (visibleChange)="addVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '95vw' }">
+  <div class="form-grid pt-2">
+    <p-floatlabel variant="on">
+      <p-multiselect
+        inputId="add-songs"
+        [options]="available()"
+        [(ngModel)]="selectedToAdd"
+        optionLabel="title"
+        optionValue="id"
+        [filter]="true"
+        filterPlaceHolder="Rechercher"
+        [loading]="repertoireLoading()"
+        display="chip"
+        [showToggleAll]="true"
+        emptyMessage="Toutes les chansons du répertoire sont déjà dans la setlist."
+        [fluid]="true"
+        appendTo="body" />
+      <label for="add-songs">Chansons du répertoire</label>
+    </p-floatlabel>
+    <small class="hint">Elles sont ajoutées à la fin ; réordonnez-les ensuite. Une nouvelle chanson se crée dans l'onglet <a routerLink="/admin/setlist" [queryParams]="{ onglet: 'repertoire' }">Répertoire</a>.</small>
+  </div>
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="addVisible.set(false)" />
+    <p-button label="Ajouter" icon="pi pi-plus" [disabled]="selectedToAdd.length === 0" (onClick)="addSelected()" />
+  </ng-template>
+</p-dialog>
+
+<!-- Export PDF -->
+<p-dialog
+  header="Exporter la setlist en PDF"
+  [visible]="pdfVisible()"
+  (visibleChange)="pdfVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '640px': '95vw' }">
+  <div class="form-grid pt-2">
+    <p-floatlabel variant="on">
+      <input pInputText id="pdf-title" [(ngModel)]="pdfTitle" maxlength="80" autocomplete="off" fluid />
+      <label for="pdf-title">Titre du PDF</label>
+    </p-floatlabel>
+    <p-floatlabel variant="on">
+      <p-datepicker inputId="pdf-date" [(ngModel)]="pdfDate" dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input" [showButtonBar]="true" [fluid]="true" appendTo="body" />
+      <label for="pdf-date">Date (facultatif)</label>
+    </p-floatlabel>
+    <small class="hint">Le PDF reprend l'ordre actuel des {{ songs().length }} chansons.</small>
+  </div>
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="pdfVisible.set(false)" />
+    <p-button label="Télécharger le PDF" icon="pi pi-download" [loading]="pdfGenerating()" (onClick)="generatePdf()" />
+  </ng-template>
+</p-dialog>

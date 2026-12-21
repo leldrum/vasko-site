@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../testing/test-providers';
 
 import { PictureCard } from './picture-card';
 
@@ -8,16 +9,18 @@ describe('PictureCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PictureCard]
+      imports: [PictureCard],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(PictureCard);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('imageSrc', 'images/test.jpg');
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });

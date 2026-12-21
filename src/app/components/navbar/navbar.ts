@@ -29,6 +29,7 @@ export class Navbar {
     },
     { label: 'Concerts', icon: 'pi pi-calendar', routerLink: '/concert' },
     { label: 'Galerie', icon: 'pi pi-images', routerLink: '/galerie' },
+    { label: 'Réserver', icon: 'pi pi-ticket', routerLink: '/reserver' },
     { label: 'Contact', icon: 'pi pi-envelope', routerLink: '/contact' }
   ];
 
@@ -44,7 +45,7 @@ export class Navbar {
             ...(this.auth.isAdmin()
               ? [
                   { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
-                  { label: 'Setlist', icon: 'pi pi-list', routerLink: '/admin/setlist' },
+                  { label: 'Setlists', icon: 'pi pi-list', routerLink: '/admin/setlist' },
                   { label: 'Comptes', icon: 'pi pi-users', routerLink: '/admin/comptes' }
                 ]
               : []),

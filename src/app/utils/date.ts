@@ -36,8 +36,15 @@ export function parseDate(date: unknown, time?: unknown): Date | null {
     }
   }
 
+  if (h > 23 || min > 59) {
+    return null;
+  }
   const result = new Date(y, m - 1, d, h, min);
-  return isNaN(result.getTime()) ? null : result;
+  // new Date() reporte les débordements (31/02 -> 03/03) : on refuse les dates impossibles
+  if (isNaN(result.getTime()) || result.getFullYear() !== y || result.getMonth() !== m - 1 || result.getDate() !== d) {
+    return null;
+  }
+  return result;
 }
 
 /** "12j 04:05:09" jusqu'à la date cible. */
@@ -50,4 +57,16 @@ export function countdown(target: Date, now = new Date()): string {
   const s = Math.floor(diff / 1000);
   const p = (n: number) => String(n).padStart(2, '0');
   return `${p(j)}j ${p(h)}:${p(m)}:${p(s)}`;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Date locale -> "yyyy-MM-dd" (format des setlists). */
+export function toIsoDate(date: Date | null | undefined): string | null {
+  return date ? `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}` : null;
+}
+
+/** Date locale -> "dd-MM-yyyy" (format des concerts et répétitions de l'API). */
+export function toApiDate(date: Date | null | undefined): string | null {
+  return date ? `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}` : null;
 }

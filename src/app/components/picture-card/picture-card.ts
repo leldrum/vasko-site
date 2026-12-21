@@ -9,7 +9,10 @@ import { ImageModule } from 'primeng/image';
   styleUrl: './picture-card.css'
 })
 export class PictureCard {
+  /** Image affichée dans la vignette (miniature). */
   readonly imageSrc = input.required<string>();
+  /** Image pleine taille de l'aperçu ; par défaut imageSrc. */
+  readonly previewSrc = input<string>('');
   readonly imageAlt = input<string>('');
   readonly label = input<string>('');
   readonly date = input<string>('');

@@ -1,0 +1,49 @@
+<p-dialog
+  [header]="setlist() ? 'Modifier la setlist' : 'Nouvelle setlist'"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '95vw' }">
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-grid pt-2" novalidate>
+    <p-floatlabel variant="on">
+      <p-select
+        inputId="setlist-concert"
+        formControlName="concertId"
+        [options]="concertOptions()"
+        optionLabel="label"
+        optionValue="id"
+        [filter]="true"
+        filterBy="label"
+        [showClear]="true"
+        [loading]="concertStore.loading()"
+        (onChange)="onConcertChange($event.value)"
+        [fluid]="true"
+        appendTo="body" />
+      <label for="setlist-concert">Concert lié (facultatif)</label>
+    </p-floatlabel>
+
+    <div>
+      <p-floatlabel variant="on">
+        <input pInputText id="setlist-name" formControlName="name" maxlength="120" autocomplete="off" [invalid]="invalidName()" fluid />
+        <label for="setlist-name">Nom de la setlist *</label>
+      </p-floatlabel>
+      @if (invalidName()) {
+        <p-message severity="error" variant="simple" size="small" styleClass="field-error">Le nom est requis (120 caractères maximum).</p-message>
+      }
+    </div>
+
+    <p-floatlabel variant="on">
+      <p-datepicker inputId="setlist-date" formControlName="date" dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input" [showButtonBar]="true" [fluid]="true" appendTo="body" />
+      <label for="setlist-date">Date (facultatif)</label>
+    </p-floatlabel>
+
+    <!-- Entrée valide le formulaire -->
+    <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
+  </form>
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="visible.set(false)" />
+    <p-button [label]="setlist() ? 'Enregistrer' : 'Créer'" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+  </ng-template>
+</p-dialog>
