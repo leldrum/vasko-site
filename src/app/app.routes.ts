@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/contact/contact').then(m => m.Contact)
   },
   {
+    path: 'reserver',
+    title: 'Réserver le groupe | VASKO',
+    loadComponent: () => import('./components/reserver/reserver').then(m => m.Reserver)
+  },
+  {
     path: 'concert',
     title: 'Concerts | VASKO',
     loadComponent: () => import('./components/concert/concert').then(m => m.Concert)

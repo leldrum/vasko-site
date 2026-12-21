@@ -29,6 +29,7 @@ export class Navbar {
     },
     { label: 'Concerts', icon: 'pi pi-calendar', routerLink: '/concert' },
     { label: 'Galerie', icon: 'pi pi-images', routerLink: '/galerie' },
+    { label: 'Réserver', icon: 'pi pi-ticket', routerLink: '/reserver' },
     { label: 'Contact', icon: 'pi pi-envelope', routerLink: '/contact' }
   ];
 

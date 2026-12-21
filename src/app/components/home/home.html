@@ -8,6 +8,7 @@
     <div class="hero-actions">
       <a pButton routerLink="/groupe/histoire" label="Plus d'infos" icon="pi pi-arrow-right" iconPos="right" size="large" class="btn-neon"></a>
       <a pButton routerLink="/concert" label="Nos concerts" icon="pi pi-calendar" size="large" [outlined]="true"></a>
+      <a pButton routerLink="/reserver" label="Réserver le groupe" icon="pi pi-ticket" size="large" [outlined]="true"></a>
     </div>
   </div>
 </section>
@@ -42,7 +43,7 @@
   } @else {
     <div class="next-card">
       <p class="no-concert">Pas de concert prévu pour le moment. Les prochaines dates seront annoncées ici.</p>
-      <a pButton routerLink="/contact" label="Organiser un concert avec nous" icon="pi pi-envelope" [outlined]="true"></a>
+      <a pButton routerLink="/reserver" label="Organiser un concert avec nous" icon="pi pi-ticket" [outlined]="true"></a>
     </div>
   }
 </section>

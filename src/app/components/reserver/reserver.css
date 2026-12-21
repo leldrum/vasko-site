@@ -1,0 +1,75 @@
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.facts {
+  margin-bottom: 1.5rem;
+  color: #d4d4d8;
+}
+
+.facts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.5rem 1.5rem;
+}
+
+.facts .pi {
+  color: var(--vasko-yellow);
+  margin-right: 0.4rem;
+}
+
+.links a {
+  color: var(--vasko-yellow);
+}
+
+:host ::ng-deep .booking-card {
+  border: 1px solid rgba(255, 254, 3, 0.35);
+  box-shadow: 0 0 40px rgba(255, 254, 3, 0.12);
+}
+
+.required-hint,
+.counter {
+  color: #71717a;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.counter {
+  display: block;
+  text-align: right;
+  margin-top: 0.35rem;
+}
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sent {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.sent .pi {
+  font-size: 3.5rem;
+  color: var(--vasko-yellow);
+}
+
+.sent h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+
+.sent p {
+  color: #a1a1aa;
+  margin: 0 0 1.5rem;
+}
