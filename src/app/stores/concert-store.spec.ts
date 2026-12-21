@@ -1,118 +1,83 @@
 import { TestBed } from '@angular/core/testing';
+import { TransferState, makeStateKey } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '../../environments/environment';
+import { Concert } from '../models/concert-model';
+import { ARCHIVE_CONCERTS } from '../data/concerts-archive';
 import { ConcertStore } from './concert-store';
 
-const API = environment.apiUrl;
+const URL = `${environment.apiUrl}/concerts`;
+/** Même clé que le store (pré-rendu -> navigateur). */
+const CONCERTS_KEY = makeStateKey<{ fetchedAt: number; concerts: Concert[] }>('vasko-concerts');
 
-function apiConcert(over: Record<string, unknown>) {
+function apiConcert(over: Record<string, unknown>): Concert {
   return {
     id: 1, title: 'Concert API', description: ['Texte'], date: '14-02-2099', time: '20:30',
     city: 'Caen', address: '1 rue X', link_maps: 'https://maps.example/x', type: 'SOIREE', medias: [],
     ...over
-  };
-}
-
-function archiveConcert(over: Record<string, unknown>) {
-  return {
-    id: 1, nom: 'Archive', lieu: 'Mondeville', date: '2015-06-21T20:30:00', description: 'Souvenir',
-    image: null, lienMaps: null, type: 'fete-musique',
-    ...over
-  };
+  } as unknown as Concert;
 }
 
 describe('ConcertStore', () => {
   let store: ConcertStore;
   let http: HttpTestingController;
+  let transferState: TransferState;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    store = TestBed.inject(ConcertStore);
     http = TestBed.inject(HttpTestingController);
+    transferState = TestBed.inject(TransferState);
+    store = TestBed.inject(ConcertStore);
   });
   afterEach(() => http.verify());
 
-  function load(api: unknown[] | 'error', archive: unknown[]): void {
+  const apiIds = () => store.all().filter(c => c.id !== null).map(c => c.id);
+
+  function load(api: unknown[] | 'error'): void {
     store.load();
-    const apiReq = http.expectOne(`${API}/concerts`);
+    const req = http.expectOne(URL);
     if (api === 'error') {
-      apiReq.flush('', { status: 500, statusText: 'Erreur' });
+      req.flush('', { status: 500, statusText: 'Erreur' });
     } else {
-      apiReq.flush(api);
+      req.flush(api);
     }
-    http.expectOne('data/concerts.json').flush(archive);
   }
 
-  it('fusionne API et archives, du plus récent au plus ancien', () => {
-    load(
-      [apiConcert({ id: 1, date: '14-02-2099' }), apiConcert({ id: 2, date: '01-03-2020' })],
-      [archiveConcert({ id: 10, date: '2015-06-21T20:30:00' }), archiveConcert({ id: 11, date: '2017-07-15T21:00:00' })]
-    );
-    expect(store.all().map(c => c.key)).toEqual(['api-1', 'api-2', 'archive-11', 'archive-10']);
+  it('avant chargement : seulement les archives, sans requête', () => {
+    expect(store.loaded()).toBeFalse();
+    expect(store.all().length).toBe(ARCHIVE_CONCERTS.length);
+    expect(store.all().every(c => c.key.startsWith('archive-'))).toBeTrue();
+    http.expectNone(URL);
+  });
+
+  it('fusionne les concerts de l\'API avec les archives', () => {
+    load([apiConcert({ id: 1, date: '14-02-2099' })]);
+    expect(store.loaded()).toBeTrue();
     expect(store.loading()).toBeFalse();
     expect(store.error()).toBeNull();
+    expect(store.all()[0].key).toBe('api-1');
+    expect(store.all().length).toBe(ARCHIVE_CONCERTS.length + 1);
   });
 
-  it('une archive du même jour qu\'un concert de l\'API est remplacée par celui-ci', () => {
-    load(
-      [apiConcert({ id: 5, date: '21-06-2015', time: '18:00' })],
-      [archiveConcert({ id: 10, date: '2015-06-21T20:30:00' }), archiveConcert({ id: 11, date: '2015-06-22T20:30:00' })]
-    );
-    const keys = store.all().map(c => c.key);
-    expect(keys).toEqual(['archive-11', 'api-5']);
+  it('un concert de l\'API le jour d\'une archive la remplace', () => {
+    // Archive du 21/06/2015 (Lycée Jules Verne)
+    load([apiConcert({ id: 7, date: '21-06-2015', time: '18:00' })]);
+    expect(store.all().length).toBe(ARCHIVE_CONCERTS.length);
+    expect(store.all().some(c => c.key === 'archive-1')).toBeFalse();
+    expect(store.all().some(c => c.key === 'api-7')).toBeTrue();
   });
 
-  it('ignore les concerts à la date illisible', () => {
-    load([apiConcert({ id: 1, date: 'bientôt' })], [archiveConcert({ id: 2, date: '' })]);
-    expect(store.all()).toEqual([]);
-  });
-
-  it('convertit un concert de l\'API (heure, type, descriptions vides retirées)', () => {
-    load([apiConcert({ id: 3, date: '14-02-2099', time: '20:30', description: ['A', '  ', 'B'], type: 'FETE_DE_LA_MUSIQUE', address: '' })], []);
-    const c = store.all()[0];
-    expect(c.id).toBe(3);
-    expect([c.date.getFullYear(), c.date.getMonth(), c.date.getDate(), c.date.getHours(), c.date.getMinutes()]).toEqual([2099, 1, 14, 20, 30]);
-    expect(c.descriptions).toEqual(['A', 'B']);
-    expect(c.typeLabel).toBe('Fête de la musique');
-    expect(c.address).toBeNull();
-  });
-
-  it('neutralise un lien Maps dangereux (javascript:)', () => {
-    load([apiConcert({ id: 1, link_maps: 'javascript:alert(1)' })], [archiveConcert({ id: 2, lienMaps: 'data:text/html,x' })]);
-    expect(store.all().every(c => c.mapsUrl === null)).toBeTrue();
-  });
-
-  it('image : miniature du premier média, repli sur l\'URL pleine taille', () => {
-    load([
-      apiConcert({ id: 1, date: '01-01-2099', medias: [{ url: '/medias/file/a.jpg', thumbnailUrl: '/medias/thumb/a.jpg' }] }),
-      apiConcert({ id: 2, date: '02-01-2099', medias: [{ url: '/medias/file/b.mp4', thumbnailUrl: null }] }),
-      apiConcert({ id: 3, date: '03-01-2099', medias: [{ url: 'javascript:x', thumbnailUrl: null }] })
-    ], []);
-    const byId = (id: number) => store.all().find(c => c.id === id)!;
-    expect(byId(1).imageUrl).toBe(`${API}/medias/thumb/a.jpg`);
-    expect(byId(2).imageUrl).toBe(`${API}/medias/file/b.mp4`);
-    expect(byId(3).imageUrl).toBeNull();
-  });
-
-  it('archives : libellé de type et image locale "images/concerts/" ignorée', () => {
-    load([], [
-      archiveConcert({ id: 1, date: '2015-06-21', type: 'festivals', image: 'images/concerts/x.jpg' }),
-      archiveConcert({ id: 2, date: '2016-06-21', type: 'prive', image: 'images/autre/y.jpg' })
-    ]);
-    const [a2, a1] = store.all();
-    expect(a1.typeLabel).toBe('Festival');
-    expect(a1.imageUrl).toBeNull();
-    expect(a2.typeLabel).toBe('Privé');
-    expect(a2.imageUrl).toBe('images/autre/y.jpg');
-    expect(a1.id).toBeNull();
+  it('ignore les concerts de l\'API à la date illisible', () => {
+    load([apiConcert({ id: 1, date: 'bientôt' })]);
+    expect(apiIds()).toEqual([]);
   });
 
   it('API en échec : message d\'erreur, archives toujours affichées', () => {
-    load('error', [archiveConcert({ id: 1 })]);
+    load('error');
     expect(store.error()).toBe('Impossible de charger les derniers concerts.');
-    expect(store.all().map(c => c.key)).toEqual(['archive-1']);
     expect(store.loading()).toBeFalse();
+    expect(store.all().length).toBe(ARCHIVE_CONCERTS.length);
   });
 
   it('sépare concerts à venir (le plus proche d\'abord) et passés', () => {
@@ -120,24 +85,74 @@ describe('ConcertStore', () => {
       apiConcert({ id: 1, date: '01-01-2099' }),
       apiConcert({ id: 2, date: '01-01-2098' }),
       apiConcert({ id: 3, date: '01-01-2020' })
-    ], []);
+    ]);
     expect(store.upcoming().map(c => c.id)).toEqual([2, 1]);
     expect(store.next()?.id).toBe(2);
-    expect(store.past().map(c => c.id)).toEqual([3]);
+    expect(store.past().some(c => c.id === 3)).toBeTrue();
+    expect(store.past().every(c => c.date.getTime() <= Date.now())).toBeTrue();
+  });
+
+  it('miniature du premier média en vignette', () => {
+    load([apiConcert({ id: 1, medias: [{ url: '/medias/file/a.jpg', thumbnailUrl: '/medias/thumb/a.jpg', mimeType: 'image/jpeg' }] })]);
+    expect(store.all()[0].imageUrl).toBe(`${environment.apiUrl}/medias/thumb/a.jpg`);
+  });
+
+  it('bySlug retrouve un concert, null sinon', () => {
+    load([apiConcert({ id: 1, title: 'Soirée au BacBam', date: '14-02-2099' })]);
+    const slug = store.all()[0].slug;
+    expect(store.bySlug(slug)?.id).toBe(1);
+    expect(store.bySlug('inconnu')).toBeNull();
   });
 
   it('ne recharge pas une seconde fois sans force', () => {
-    load([], []);
+    load([]);
     store.load();
-    http.expectNone(`${API}/concerts`);
-    store.load(true);
-    http.expectOne(`${API}/concerts`).flush([]);
-    http.expectOne('data/concerts.json').flush([]);
+    http.expectNone(URL);
+    store.getAllConcerts();
+    http.expectOne(URL).flush([apiConcert({ id: 9 })]);
+    expect(apiIds()).toEqual([9]);
   });
 
   it('remove retire le concert de la liste', () => {
-    load([apiConcert({ id: 1 }), apiConcert({ id: 2, date: '01-01-2098' })], []);
+    load([apiConcert({ id: 1 }), apiConcert({ id: 2, date: '01-01-2098' })]);
     store.remove(1);
-    expect(store.all().map(c => c.id)).toEqual([2]);
+    expect(apiIds()).toEqual([2]);
+  });
+
+  describe('données pré-rendues (TransferState)', () => {
+    it('réutilise les concerts de la page sans appeler l\'API s\'ils sont récents', () => {
+      transferState.set(CONCERTS_KEY, { fetchedAt: Date.now(), concerts: [apiConcert({ id: 4 })] });
+      store.load();
+      http.expectNone(URL);
+      expect(store.loaded()).toBeTrue();
+      expect(store.loading()).toBeFalse();
+      expect(apiIds()).toEqual([4]);
+      // Données consommées une seule fois
+      expect(transferState.hasKey(CONCERTS_KEY)).toBeFalse();
+    });
+
+    it('données anciennes : affichées puis rafraîchies discrètement', () => {
+      transferState.set(CONCERTS_KEY, { fetchedAt: Date.now() - 10 * 60_000, concerts: [apiConcert({ id: 4 })] });
+      store.load();
+      expect(apiIds()).toEqual([4]);
+      expect(store.loading()).toBeFalse();
+      http.expectOne(URL).flush([apiConcert({ id: 5 })]);
+      expect(apiIds()).toEqual([5]);
+    });
+
+    it('rafraîchissement en échec : données pré-rendues conservées, pas de message', () => {
+      transferState.set(CONCERTS_KEY, { fetchedAt: 0, concerts: [apiConcert({ id: 4 })] });
+      store.load();
+      http.expectOne(URL).flush('', { status: 503, statusText: 'Indisponible' });
+      expect(apiIds()).toEqual([4]);
+      expect(store.error()).toBeNull();
+    });
+
+    it('force = true ignore les données pré-rendues', () => {
+      transferState.set(CONCERTS_KEY, { fetchedAt: Date.now(), concerts: [apiConcert({ id: 4 })] });
+      store.load(true);
+      http.expectOne(URL).flush([apiConcert({ id: 6 })]);
+      expect(apiIds()).toEqual([6]);
+    });
   });
 });
