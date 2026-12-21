@@ -1,7 +1,12 @@
 <div class="form-page">
   <a pButton routerLink="/admin" label="Retour à l'administration" icon="pi pi-arrow-left" [text]="true" size="small" class="mb-3"></a>
 
-  <p-card header="Nouveau média" subheader="Photo, vidéo ou son, lié à un concert ou à une répétition.">
+  <p-card [header]="editId() ? 'Modifier le média' : 'Nouveau média'" subheader="Photo, vidéo ou son, lié à un concert ou à une répétition.">
+    @if (loadError(); as err) {
+      <p-message severity="error" icon="pi pi-times-circle" [text]="err" />
+    } @else if (loadingMedia()) {
+      <p-skeleton height="18rem" />
+    } @else {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
       <div>
         <span class="field-label">Lier à</span>
@@ -34,6 +39,11 @@
         </p-floatlabel>
       </div>
 
+      @if (editId()) {
+        <p-message severity="secondary" icon="pi pi-file">
+          Fichier : {{ currentFile() || 'inconnu' }}. Pour changer de fichier, supprimez ce média et ajoutez-en un nouveau.
+        </p-message>
+      } @else {
       <div>
         <span class="field-label">Fichier *</span>
         <p-fileupload
@@ -59,11 +69,13 @@
           <small class="hint">Taille max : {{ formatSize(maxFileSize) }}</small>
         }
       </div>
+      }
 
       <div class="form-actions">
-        <p-button type="button" label="Réinitialiser" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="form.reset(); clearFile()" />
-        <p-button type="submit" label="Envoyer" icon="pi pi-cloud-upload" [loading]="isLoading()" />
+        <p-button type="button" [label]="editId() ? 'Annuler les changements' : 'Réinitialiser'" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="resetForm()" />
+        <p-button type="submit" [label]="editId() ? 'Enregistrer' : 'Envoyer'" [icon]="editId() ? 'pi pi-check' : 'pi pi-cloud-upload'" [loading]="isLoading()" />
       </div>
     </form>
+    }
   </p-card>
 </div>

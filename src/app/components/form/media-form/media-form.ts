@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -8,6 +8,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
 import { FileSelectEvent, FileUpload, FileUploadModule } from 'primeng/fileupload';
 import { MediaService } from '../../../services/media-service';
 import { NotificationService } from '../../toasts/notification-service';
@@ -18,6 +19,7 @@ import { ConcertStore } from '../../../stores/concert-store';
 import { RehearsalStore } from '../../../stores/rehearsal-store';
 import { MediaStore } from '../../../stores/media-store';
 import { User } from '../../../models/user-model';
+import { Media, MediaUpdate } from '../../../models/media-model';
 
 /** Taille maximale d'un fichier (octets). */
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -43,7 +45,8 @@ type LinkTarget = 'concert' | 'repetition';
     SelectModule,
     SelectButtonModule,
     MessageModule,
-    FileUploadModule
+    FileUploadModule,
+    SkeletonModule
   ],
   templateUrl: './media-form.html',
   styleUrl: './media-form.css'
@@ -53,6 +56,18 @@ export class MediaForm implements OnInit {
   private notification = inject(NotificationService);
   private authService = inject(AuthService);
   private mediaStore = inject(MediaStore);
+  private router = inject(Router);
+
+  /** Identifiant lu dans l'URL (/modification/media/:id) ; absent en création. */
+  readonly id = input<string>();
+  protected readonly editId = computed(() => {
+    const id = Number(this.id());
+    return Number.isInteger(id) && id > 0 ? id : null;
+  });
+  protected readonly loadingMedia = signal(false);
+  protected readonly loadError = signal<string | null>(null);
+  /** Fichier du média modifié (il ne peut pas être remplacé). */
+  protected readonly currentFile = signal<string | null>(null);
 
   protected concertStore = inject(ConcertStore);
   protected rehearsalStore = inject(RehearsalStore);
@@ -74,6 +89,55 @@ export class MediaForm implements OnInit {
     value: key,
     label: value.charAt(0).toUpperCase() + value.slice(1)
   }));
+
+  constructor() {
+    effect(() => {
+      const id = this.editId();
+      if (id !== null) {
+        untracked(() => this.loadMedia(id));
+      }
+    });
+  }
+
+  private loadMedia(id: number): void {
+    this.loadingMedia.set(true);
+    this.loadError.set(null);
+    this.mediaService.get(id).subscribe({
+      next: media => {
+        this.fill(media);
+        this.loadingMedia.set(false);
+      },
+      error: err => {
+        this.loadingMedia.set(false);
+        this.loadError.set(err.status === 404 ? 'Média introuvable.' : 'Impossible de charger le média.');
+      }
+    });
+  }
+
+  private fill(m: Media): void {
+    const concertId = m.concert?.id ?? null;
+    const rehearsalId = m.rehearsal?.id ?? null;
+    this.target.set(rehearsalId && !concertId ? 'repetition' : 'concert');
+    this.form.reset({
+      // Les contrôles portent l'identifiant (optionValue="id")
+      concert_id: concertId as never,
+      rehearsal_id: rehearsalId as never,
+      type: m.type,
+      description: m.description ?? ''
+    });
+    this.form.controls.type.disable();
+    this.currentFile.set(m.originalFilename || m.filename || null);
+  }
+
+  protected resetForm(): void {
+    const id = this.editId();
+    if (id !== null) {
+      this.loadMedia(id);
+    } else {
+      this.form.reset();
+      this.clearFile();
+    }
+  }
 
   ngOnInit(): void {
     this.authService.getCurrentUser().subscribe({
@@ -123,6 +187,11 @@ export class MediaForm implements OnInit {
       this.notification.error('Le média doit être lié à un concert ou une répétition.');
       return;
     }
+    const editId = this.editId();
+    if (editId !== null) {
+      this.update(editId);
+      return;
+    }
     const file = this.selectedFile();
     if (!file) {
       this.notification.error('Veuillez sélectionner un fichier.');
@@ -158,6 +227,32 @@ export class MediaForm implements OnInit {
       error: err => {
         this.notification.error(err.error?.message || "Erreur lors de l'envoi du média.");
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  /** Modification : description et rattachement ; le type est renvoyé tel quel (exigé par l'API). */
+  private update(id: number): void {
+    const value = this.form.getRawValue();
+    const concertId = value.concert_id as unknown as number | null;
+    const rehearsalId = value.rehearsal_id as unknown as number | null;
+    const payload: MediaUpdate = {
+      type: value.type,
+      description: value.description.trim(),
+      concert: concertId ? { id: concertId } : null,
+      rehearsal: rehearsalId ? { id: rehearsalId } : null
+    };
+    this.isLoading.set(true);
+    this.mediaService.update(id, payload).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        this.mediaStore.load(true);
+        this.notification.success('Média modifié.');
+        this.router.navigateByUrl('/admin');
+      },
+      error: err => {
+        this.isLoading.set(false);
+        this.notification.error(err.error?.message || 'Erreur lors de la modification du média.');
       }
     });
   }

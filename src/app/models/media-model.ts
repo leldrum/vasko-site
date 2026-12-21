@@ -16,6 +16,19 @@ export interface Media {
   size: number;
   mimeType: string;
   uploadedAt: string;
+  /** Miniature JPEG (600 px max) ; null si le média n'est pas une image. */
+  thumbnailUrl?: string | null;
+  /** Rattachements tels que renvoyés par l'API (objets partiels). */
+  concert?: { id: number; title?: string } | null;
+  rehearsal?: { id: number; date?: string; description?: string } | null;
+}
+
+/** Corps de PUT /medias/{id}. */
+export interface MediaUpdate {
+  type: string;
+  description: string;
+  concert: { id: number } | null;
+  rehearsal: { id: number } | null;
 }
 
 export interface MediaCreate {

@@ -60,6 +60,24 @@ export const routes: Routes = [
     loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
   },
   {
+    path: 'modification/concert/:id',
+    title: 'Modifier un concert | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/concert-form/concert-form').then(m => m.ConcertForm)
+  },
+  {
+    path: 'modification/repette/:id',
+    title: 'Modifier une répétition | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/reahearsal-form/reahearsal-form').then(m => m.ReahearsalForm)
+  },
+  {
+    path: 'modification/media/:id',
+    title: 'Modifier un média | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/form/media-form/media-form').then(m => m.MediaForm)
+  },
+  {
     path: 'admin/setlist',
     title: 'Setlists | VASKO',
     canActivate: [adminGuard],

@@ -51,7 +51,8 @@
               <td>{{ c.city }}</td>
               <td><p-tag [value]="typeLabel(c.type)" severity="secondary" /></td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteConcert(c.id, c.title)" />
+                <a pButton [routerLink]="['/modification/concert', c.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier le concert ' + c.title"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer le concert ' + c.title" (onClick)="deleteConcert(c.id, c.title)" />
               </td>
             </tr>
           </ng-template>
@@ -78,7 +79,8 @@
               <td>{{ r.description }}</td>
               <td>{{ r.medias?.length ?? 0 }}</td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteRehearsal(r.id, r.date)" />
+                <a pButton [routerLink]="['/modification/repette', r.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier la répétition du ' + r.date"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer la répétition du ' + r.date" (onClick)="deleteRehearsal(r.id, r.date)" />
               </td>
             </tr>
           </ng-template>
@@ -113,7 +115,8 @@
               <td><p-tag [value]="m.origin === 'concert' ? 'Concert' : m.origin === 'repetition' ? 'Répétition' : 'Autre'" severity="secondary" /></td>
               <td>{{ m.uploadedAt ? (m.uploadedAt | date: 'dd/MM/y') : '—' }}</td>
               <td class="actions-col">
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" ariaLabel="Supprimer" (onClick)="deleteMedia(m.id, m.description)" />
+                <a pButton [routerLink]="['/modification/media', m.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier le média ' + m.description"></a>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer le média ' + m.description" (onClick)="deleteMedia(m.id, m.description)" />
               </td>
             </tr>
           </ng-template>

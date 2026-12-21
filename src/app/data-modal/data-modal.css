@@ -51,7 +51,8 @@
 }
 
 .actions-col {
-  width: 4rem;
+  width: 7rem;
+  white-space: nowrap;
   text-align: right;
 }
 

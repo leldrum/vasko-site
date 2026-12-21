@@ -1,7 +1,12 @@
 <div class="form-page">
   <a pButton routerLink="/admin" label="Retour à l'administration" icon="pi pi-arrow-left" [text]="true" size="small" class="mb-3"></a>
 
-  <p-card header="Nouveau concert" subheader="Les champs marqués * sont obligatoires.">
+  <p-card [header]="editId() ? 'Modifier le concert' : 'Nouveau concert'" subheader="Les champs marqués * sont obligatoires.">
+    @if (loadError(); as err) {
+      <p-message severity="error" icon="pi pi-times-circle" [text]="err" />
+    } @else if (loadingConcert()) {
+      <p-skeleton height="22rem" />
+    } @else {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
       <div>
         <p-floatlabel variant="on">
@@ -75,9 +80,10 @@
       <p-button label="Ajouter un paragraphe" icon="pi pi-plus" [outlined]="true" size="small" styleClass="self-start" [disabled]="descriptions.length >= 10" (onClick)="addDescription()" />
 
       <div class="form-actions">
-        <p-button type="button" label="Réinitialiser" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="resetForm()" />
+        <p-button type="button" [label]="editId() ? 'Annuler les changements' : 'Réinitialiser'" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="resetForm()" />
         <p-button type="submit" label="Enregistrer" icon="pi pi-check" [loading]="isLoading()" />
       </div>
     </form>
+    }
   </p-card>
 </div>

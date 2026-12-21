@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "../../environments/environment";
-import { MediaCreate, Media } from "../models/media-model";
+import { MediaCreate, Media, MediaUpdate } from "../models/media-model";
 
 @Injectable({ providedIn: 'root' })
 
@@ -34,8 +34,12 @@ export class MediaService {
         return this.http.delete<Media>(`${this.apiUrl}/${id}`);
     }
 
-    public update(id: number, media: Media){
-        return this.http.put<Media>(`${this.apiUrl}/${id}`, media)
+    /**
+     * Description et rattachement (concert ou répétition). Le type est exigé par la
+     * validation du backend mais n'est pas modifié ; le fichier ne change pas.
+     */
+    public update(id: number, media: MediaUpdate): Observable<Media> {
+        return this.http.put<Media>(`${this.apiUrl}/${id}`, media);
     }
 
 }
