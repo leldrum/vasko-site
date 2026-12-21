@@ -1,150 +1,137 @@
-<!-- Hero -->
+<!-- Ouverture -->
 <section class="hero">
-  <img src="images/principal.png" class="hero-bg" alt="" fetchpriority="high">
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <h1 class="vasko-neon">VASKO</h1>
-    <p class="hero-subtitle">Rock italien énergique • Calvados</p>
-    <div class="hero-actions">
-      <a pButton routerLink="/groupe/histoire" label="Plus d'infos" icon="pi pi-arrow-right" iconPos="right" size="large" class="btn-neon"></a>
-      <a pButton routerLink="/concert" label="Nos concerts" icon="pi pi-calendar" size="large" [outlined]="true"></a>
-      <a pButton routerLink="/reserver" label="Réserver le groupe" icon="pi pi-ticket" size="large" [outlined]="true"></a>
+  <img src="images/groupe.webp" class="hero-photo" alt="Les quatre musiciens de VASKO après un concert" width="678" height="433" fetchpriority="high">
+  <div class="wrap hero-content">
+    <h1>
+      <img src="images/logo.webp" alt="VASKO" class="hero-logo" width="1000" height="329">
+      <span class="hero-line">Le rock de Vasco Rossi, en live en Normandie</span>
+    </h1>
+    <div class="actions">
+      <a pButton routerLink="/reserver" label="Réserver le groupe" size="large" class="btn-main"></a>
+      <a pButton routerLink="/concert" label="Voir les concerts" size="large" severity="secondary" [outlined]="true"></a>
     </div>
   </div>
 </section>
 
 <!-- Prochain concert -->
-<section class="next-concert">
-  @if (concerts.loading()) {
-    <div class="next-card">
-      <p-skeleton width="16rem" height="2rem" styleClass="mx-auto mb-4" />
-      <p-skeleton width="22rem" height="5rem" styleClass="mx-auto mb-4" />
-      <p-skeleton width="12rem" height="1.5rem" styleClass="mx-auto" />
-    </div>
-  } @else if (nextConcert(); as next) {
-    <div class="next-card">
-      <p-tag value="Prochain concert" icon="pi pi-bolt" />
-      <h2 class="next-title">{{ next.title }}</h2>
-      <p class="next-meta">
-        <i class="pi pi-calendar" aria-hidden="true"></i>
-        <span class="first-upper">{{ next.date | date: "EEEE d MMMM y 'à' HH'h'mm" }}</span>
-        <span class="sep">•</span>
-        <i class="pi pi-map-marker" aria-hidden="true"></i>
-        {{ next.city }}
-      </p>
-      <div class="countdown" role="timer" aria-live="off">{{ countdown() }}</div>
-      <div class="next-actions">
+<section class="next on-yellow">
+  <div class="wrap next-inner">
+    @if (concerts.loading()) {
+      <div class="next-text">
+        <p-skeleton width="14rem" height="1.25rem" styleClass="mb-4" />
+        <p-skeleton width="100%" height="3rem" />
+      </div>
+    } @else if (nextConcert(); as next) {
+      <div class="next-text">
+        <p class="next-date first-upper">{{ next.date | date: "EEEE d MMMM y 'à' HH'h'mm" }}</p>
+        <h2 class="section-title">{{ next.title }}, {{ next.city }}</h2>
+        <p class="countdown" role="timer" aria-live="off">{{ countdown() }}</p>
+      </div>
+      <div class="actions">
+        <a pButton [routerLink]="['/concert', next.slug]" label="Détails du concert" size="large"></a>
         @if (next.mapsUrl) {
-          <a pButton [href]="next.mapsUrl" target="_blank" rel="noopener noreferrer" label="Adresse du concert" icon="pi pi-map-marker" class="btn-neon"></a>
-        }
-        <a pButton [routerLink]="['/concert', next.slug]" label="Détails du concert" icon="pi pi-info-circle" [outlined]="true"></a>
-        <a pButton routerLink="/concert" label="Tous les concerts" icon="pi pi-list" [text]="true"></a>
-      </div>
-    </div>
-  } @else {
-    <div class="next-card">
-      <p class="no-concert">Pas de concert prévu pour le moment. Les prochaines dates seront annoncées ici.</p>
-      <a pButton routerLink="/reserver" label="Organiser un concert avec nous" icon="pi pi-ticket" [outlined]="true"></a>
-    </div>
-  }
-</section>
-
-<!-- À propos -->
-<section class="section">
-  <div class="container">
-    <h2 class="section-title">À propos de VASKO</h2>
-    <div class="about-grid">
-      <div class="about-text">
-        <p>
-          VASKO est un <strong>cover band de Vasco Rossi</strong>, le rockeur italien. Le groupe répète et joue dans le Calvados
-          et ailleurs en Normandie.
-        </p>
-        <p>
-          Fred a <strong>fondé le groupe en 2014</strong>. Après une pause, il l'a <strong>reformé fin 2023</strong> avec
-          d'anciens membres et de nouveaux musiciens.
-        </p>
-        <p>
-          Sur scène, on joue les titres de Vasco Rossi en soirée, à la fête de la musique et en festival.
-        </p>
-        <a pButton routerLink="/groupe/membres" label="Découvrir nos membres" icon="pi pi-users" class="btn-neon"></a>
-      </div>
-
-      <div class="video">
-        <iframe
-          [src]="youtubeEmbedUrl"
-          title="Vidéo de VASKO en concert"
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Statistiques -->
-<section class="section section-alt">
-  <div class="container stats">
-    @for (stat of stats; track stat.label) {
-      <div class="stat">
-        <div class="stat-value">{{ stat.value }}</div>
-        <p class="stat-label">{{ stat.label }}</p>
-        <p class="stat-hint">{{ stat.hint }}</p>
-      </div>
-    }
-  </div>
-</section>
-
-<!-- Galerie -->
-<section class="section">
-  <div class="container">
-    <h2 class="section-title">Galerie</h2>
-    @if (medias.loading()) {
-      <div class="gallery-grid">
-        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-          <p-skeleton height="100%" styleClass="aspect-[4/3]" borderRadius="0.75rem" />
-        }
-      </div>
-    } @else if (latestPictures().length > 0) {
-      <div class="gallery-grid">
-        @for (media of latestPictures(); track media.id) {
-          <app-picture-card [imageSrc]="media.thumbUrl" [previewSrc]="media.url" [imageAlt]="media.description" [label]="media.description" />
+          <a pButton [href]="next.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" size="large" [outlined]="true"></a>
         }
       </div>
     } @else {
-      <p class="empty">Les photos arrivent bientôt !</p>
+      <div class="next-text">
+        <h2 class="section-title">Pas de concert prévu pour le moment</h2>
+        <p>Les prochaines dates seront annoncées ici.</p>
+      </div>
+      <div class="actions">
+        <a pButton routerLink="/reserver" label="Organiser un concert avec nous" size="large"></a>
+      </div>
     }
-    <div class="center">
-      <a pButton routerLink="/galerie" label="Voir toute la galerie" icon="pi pi-images" class="btn-neon"></a>
+  </div>
+</section>
+
+<!-- À propos -->
+<section class="wrap section about">
+  <div class="about-text">
+    <h2 class="section-title">Un cover band de Vasco Rossi, né dans le Calvados</h2>
+    <p>
+      Le groupe répète et joue dans le Calvados et ailleurs en Normandie. Fred l'a fondé en 2014 et, après une pause,
+      l'a reformé fin 2023 avec d'anciens membres et de nouveaux musiciens.
+    </p>
+    <p>Sur scène, on joue les titres du rockeur italien en soirée, à la fête de la musique et en festival.</p>
+    <a routerLink="/groupe/histoire" class="more">Lire notre histoire</a>
+  </div>
+  <div class="video">
+    <iframe
+      [src]="youtubeEmbedUrl"
+      title="Vidéo de VASKO en concert"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>
+  </div>
+</section>
+
+<!-- Chiffres -->
+<section class="wrap">
+  <dl class="stats">
+    @for (stat of stats; track stat.label) {
+      <div>
+        <dt>{{ stat.label }}</dt>
+        <dd class="stat-value">{{ stat.value }}</dd>
+        <dd class="stat-hint">{{ stat.hint }}</dd>
+      </div>
+    }
+  </dl>
+</section>
+
+<!-- Musiciens -->
+<section class="wrap section">
+  <div class="section-head">
+    <h2 class="section-title">Les musiciens</h2>
+    <a routerLink="/groupe/membres" class="more">Lire leur parcours</a>
+  </div>
+  <ul class="members">
+    @for (m of members; track m.name) {
+      <li>
+        <img [src]="m.photo" alt="" loading="lazy">
+        <p class="member-name">{{ m.name }}</p>
+        <p class="member-role">{{ m.role }}</p>
+      </li>
+    }
+  </ul>
+</section>
+
+<!-- Dernières dates -->
+@if (recentConcerts().length > 0) {
+  <section class="wrap section flush">
+    <div class="section-head">
+      <h2 class="section-title">Dernières dates</h2>
+      <a routerLink="/concert" class="more">Tous les concerts</a>
     </div>
-  </div>
-</section>
+    @for (c of recentConcerts(); track c.key) {
+      <app-concert-row [concert]="c" [compact]="true" />
+    }
+  </section>
+}
 
-<!-- Alertes concerts -->
-<section class="section">
-  <div class="container">
-    <app-newsletter-signup />
-  </div>
-</section>
-
-<!-- Réseaux sociaux -->
-<section class="section section-alt">
-  <div class="container">
-    <h2 class="section-title">Suivez-nous</h2>
-    <div class="socials">
-      @for (s of socials; track s.url) {
-        <a
-          pButton
-          [href]="s.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          [icon]="s.icon"
-          [rounded]="true"
-          [outlined]="true"
-          size="large"
-          class="social-btn"
-          [attr.aria-label]="s.label"></a>
+<!-- Galerie : masquée tant qu'il n'y a pas de photo -->
+@if (medias.loading() || latestPictures().length > 0) {
+  <section class="wrap section flush" [class.few]="!medias.loading() && latestPictures().length < 3">
+    <div class="section-head">
+      <h2 class="section-title">En photos</h2>
+      <a routerLink="/galerie" class="more">Toute la galerie</a>
+    </div>
+    <div class="gallery">
+      @if (medias.loading()) {
+        @for (i of [1, 2, 3]; track i) {
+          <p-skeleton height="100%" styleClass="aspect-[4/3]" />
+        }
+      } @else {
+        @for (media of latestPictures(); track media.id) {
+          <app-picture-card [imageSrc]="$first ? media.url : media.thumbUrl" [previewSrc]="media.url" [imageAlt]="media.description" [label]="media.description" />
+        }
       }
     </div>
-  </div>
+  </section>
+}
+
+<!-- Alertes concerts -->
+<section class="wrap section flush">
+  <app-newsletter-signup />
 </section>

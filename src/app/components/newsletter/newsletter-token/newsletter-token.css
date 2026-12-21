@@ -3,8 +3,8 @@
   margin: 0 auto 2rem;
   padding: 2rem 1.5rem;
   text-align: center;
-  border: 1px solid rgba(255, 254, 3, 0.25);
-  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
 }
 
 .box > .pi {
@@ -26,7 +26,7 @@ h2 {
 }
 
 p {
-  color: #a1a1aa;
+  color: var(--muted);
   margin: 0 0 1.5rem;
 }
 

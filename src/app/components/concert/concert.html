@@ -4,31 +4,26 @@
 </header>
 
 @if (store.error()) {
-  <div class="container">
+  <div class="wrap">
     <p-message severity="warn" icon="pi pi-exclamation-triangle" [text]="store.error()!" styleClass="mb-6" />
   </div>
 }
 
 <!-- Prochain concert -->
 @if (next(); as n) {
-  <section class="next">
-    <div class="container next-inner">
-      <p-tag value="Prochain événement" icon="pi pi-bolt" />
-      <h2>{{ n.title }}</h2>
-      <p class="meta">
-        <i class="pi pi-map-marker" aria-hidden="true"></i> {{ n.address ? n.address + ', ' : '' }}{{ n.city }}
-      </p>
-      <p class="meta">
-        <i class="pi pi-calendar" aria-hidden="true"></i> <span class="first-upper">{{ n.date | date: "EEEE d MMMM y 'à' HH'h'mm" }}</span>
-      </p>
-      <div class="countdown" role="timer" aria-live="off">{{ countdown() }}</div>
+  <section class="next on-yellow">
+    <div class="wrap">
+      <p class="when first-upper">{{ n.date | date: "EEEE d MMMM y 'à' HH'h'mm" }}</p>
+      <h2 class="section-title">{{ n.title }}</h2>
+      <p>{{ n.address ? n.address + ', ' : '' }}{{ n.city }}</p>
       @for (d of n.descriptions; track $index) {
-        <p class="desc">{{ d }}</p>
+        <p>{{ d }}</p>
       }
+      <p class="countdown" role="timer" aria-live="off">{{ countdown() }}</p>
       <div class="next-actions">
-        <a pButton [routerLink]="['/concert', n.slug]" label="Détails et partage" icon="pi pi-share-alt" class="btn-neon"></a>
+        <a pButton [routerLink]="['/concert', n.slug]" label="Détails et partage"></a>
         @if (n.mapsUrl) {
-          <a pButton [href]="n.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" [outlined]="true"></a>
+          <a pButton [href]="n.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" [outlined]="true"></a>
         }
       </div>
     </div>
@@ -36,9 +31,9 @@
 }
 
 <!-- Filtre par année -->
-<div class="container filters">
+<div class="wrap filters">
   @if (store.loading()) {
-    <p-skeleton width="20rem" height="2.5rem" styleClass="mx-auto" />
+    <p-skeleton width="20rem" height="2.5rem" />
   } @else {
     <p-selectbutton
       [options]="yearOptions()"
@@ -53,23 +48,23 @@
 
 <!-- Concerts à venir -->
 @if (upcoming().length > 0) {
-  <section class="container block">
-    <h2 class="block-title"><span class="live-dot"></span> À venir</h2>
+  <section class="wrap block">
+    <h2 class="section-title">À venir</h2>
     <div class="list">
       @for (c of upcoming(); track c.key) {
-        <ng-container *ngTemplateOutlet="concertCard; context: { $implicit: c, upcoming: true }" />
+        <app-concert-row [concert]="c" [upcoming]="true" />
       }
     </div>
   </section>
 }
 
 <!-- Concerts passés -->
-<section class="container block">
-  <h2 class="block-title">Concerts passés</h2>
+<section class="wrap block">
+  <h2 class="section-title">Concerts passés</h2>
   @if (store.loading()) {
     <div class="list">
       @for (i of [1, 2, 3]; track i) {
-        <p-skeleton height="8rem" borderRadius="0.75rem" />
+        <p-skeleton height="8rem" />
       }
     </div>
   } @else if (past().length === 0) {
@@ -77,70 +72,36 @@
   } @else {
     <div class="list">
       @for (c of past(); track c.key) {
-        <ng-container *ngTemplateOutlet="concertCard; context: { $implicit: c, upcoming: false }" />
+        <app-concert-row [concert]="c" />
       }
     </div>
   }
 </section>
 
 <!-- Statistiques -->
-<section class="stats-section">
-  <div class="container stats">
+<section class="wrap">
+  <dl class="stats">
     @for (s of stats(); track s.label) {
-      <div class="stat">
-        <div class="stat-value">{{ s.value }}</div>
-        <p>{{ s.label }}</p>
+      <div>
+        <dt>{{ s.label }}</dt>
+        <dd>{{ s.value }}</dd>
       </div>
     }
-  </div>
+  </dl>
 </section>
 
 <!-- Alertes concerts -->
-<section class="container block">
+<section class="wrap block">
   <app-newsletter-signup />
 </section>
 
-<!-- CTA -->
-<section class="cta">
-  <h2>Vous organisez un événement ?</h2>
-  <p>Soirée, fête de la musique, festival ou événement privé : écrivez-nous pour réserver VASKO.</p>
-  <a pButton routerLink="/reserver" label="Réserver VASKO" icon="pi pi-ticket" size="large" class="btn-neon"></a>
-</section>
-
-<ng-template #concertCard let-c let-upcoming="upcoming">
-  <article class="concert-card" [class.is-upcoming]="upcoming">
-    @if (c.imageUrl) {
-      <img class="concert-img" [src]="c.imageUrl" [alt]="c.title" loading="lazy">
-    } @else {
-      <div class="date-block">
-        <span class="day">{{ c.date | date: 'dd' }}</span>
-        <span class="month">{{ c.date | date: 'MMM' }}</span>
-        <span class="year">{{ c.date | date: 'y' }}</span>
-      </div>
-    }
-    <div class="concert-body">
-      <div class="concert-head">
-        <div>
-          <h3><a [routerLink]="['/concert', c.slug]" class="card-link">{{ c.title }}</a></h3>
-          <p class="concert-meta">
-            <span><i class="pi pi-map-marker" aria-hidden="true"></i> {{ c.city }}</span>
-            <span><i class="pi pi-calendar" aria-hidden="true"></i> {{ c.date | date: 'd MMMM y' }}</span>
-            @if (upcoming) {
-              <span><i class="pi pi-clock" aria-hidden="true"></i> {{ c.date | date: "HH'h'mm" }}</span>
-            }
-          </p>
-        </div>
-        <p-tag [value]="c.typeLabel" [severity]="upcoming ? 'warn' : 'secondary'" [rounded]="true" />
-      </div>
-      @for (d of c.descriptions; track $index) {
-        <p class="concert-desc">{{ d }}</p>
-      }
-      <div class="card-actions">
-        <a pButton [routerLink]="['/concert', c.slug]" label="Voir le concert" icon="pi pi-arrow-right" iconPos="right" [text]="true" size="small"></a>
-        @if (upcoming && c.mapsUrl) {
-          <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" [text]="true" size="small" severity="secondary"></a>
-        }
-      </div>
+<!-- Réservation -->
+<section class="cta on-yellow">
+  <div class="wrap cta-inner">
+    <div>
+      <h2 class="section-title">Vous organisez un événement ?</h2>
+      <p>Soirée, fête de la musique, festival ou événement privé : écrivez-nous pour réserver VASKO.</p>
     </div>
-  </article>
-</ng-template>
+    <a pButton routerLink="/reserver" label="Réserver VASKO" size="large"></a>
+  </div>
+</section>

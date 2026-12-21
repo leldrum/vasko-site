@@ -3,18 +3,18 @@
   <p>Pour les organisateurs de soirées, fêtes de la musique, festivals et événements privés.</p>
 </header>
 
-<div class="page">
-  <section class="facts" aria-label="Le groupe en bref">
+<div class="wrap form-layout">
+  <aside class="facts" aria-label="Le groupe en bref">
     <ul>
-      <li><i class="pi pi-star" aria-hidden="true"></i> Cover band de Vasco Rossi, le rockeur italien</li>
-      <li><i class="pi pi-users" aria-hidden="true"></i> 4 musiciens : chant, guitare, basse, batterie</li>
-      <li><i class="pi pi-map-marker" aria-hidden="true"></i> Basé dans le Calvados, joue en Normandie</li>
-      <li><i class="pi pi-calendar" aria-hidden="true"></i> Fondé en 2014, reformé fin 2023</li>
+      <li>Cover band de Vasco Rossi, le rockeur italien</li>
+      <li>4 musiciens : chant, guitare, basse, batterie</li>
+      <li>Basé dans le Calvados, joue en Normandie</li>
+      <li>Fondé en 2014, reformé fin 2023</li>
     </ul>
     <p class="links">
-      <a routerLink="/concert">Nos concerts</a> · <a routerLink="/galerie">La galerie</a> · <a routerLink="/groupe/membres">Les membres</a>
+      <a routerLink="/concert">Nos concerts</a><a routerLink="/galerie">La galerie</a><a routerLink="/groupe/membres">Les membres</a>
     </p>
-  </section>
+  </aside>
 
   <p-card styleClass="booking-card">
     @if (sent()) {
@@ -107,7 +107,7 @@
           <input id="r-website" type="text" formControlName="website" tabindex="-1" autocomplete="off">
         </div>
 
-        <p-button type="submit" label="Envoyer la demande" icon="pi pi-send" [loading]="isLoading()" styleClass="w-full btn-neon" size="large" />
+        <p-button type="submit" label="Envoyer la demande" icon="pi pi-send" [loading]="isLoading()" styleClass="w-full btn-main" size="large" />
       </form>
     }
   </p-card>

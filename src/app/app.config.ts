@@ -14,8 +14,11 @@ import { authInterceptor } from './interceptors/auth-interceptor';
 
 registerLocaleData(localeFr);
 
-/** Thème VASKO : jaune néon (#fffe03) sur fond sombre. */
+/** Thème VASKO : jaune (#fffe03) en aplat sur fond noir, angles presque droits. */
 const VaskoPreset = definePreset(Aura, {
+  primitive: {
+    borderRadius: { none: '0', xs: '2px', sm: '2px', md: '3px', lg: '4px', xl: '4px' }
+  },
   semantic: {
     primary: {
       50: '#fffff2',
@@ -50,13 +53,13 @@ const VaskoPreset = definePreset(Aura, {
           100: '#f4f4f5',
           200: '#e4e4e7',
           300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a',
-          600: '#52525b',
-          700: '#3f3f46',
-          800: '#27272a',
-          900: '#18181b',
-          950: '#09090b'
+          400: '#a8a79d',
+          500: '#7d7c73',
+          600: '#55544d',
+          700: '#3a3934',
+          800: '#262622',
+          900: '#161614',
+          950: '#0b0b0a'
         }
       }
     }
