@@ -4,7 +4,24 @@
 </header>
 
 <div class="box" role="status" aria-live="polite">
+  @if (!validToken()) {
+    <i class="pi pi-exclamation-triangle ko" aria-hidden="true"></i>
+    <h2>Lien invalide</h2>
+    <p>Ce lien est incomplet. Utilisez le lien reçu par email.</p>
+  } @else {
   @switch (state()) {
+    @case ('idle') {
+      <i class="pi pi-envelope ok" aria-hidden="true"></i>
+      @if (isConfirm()) {
+        <h2>Confirmer l'inscription</h2>
+        <p>Cliquez sur le bouton pour recevoir un email à chaque nouvelle date de concert.</p>
+        <p-button label="Confirmer mon inscription" icon="pi pi-check" styleClass="btn-neon" (onClick)="run()" />
+      } @else {
+        <h2>Se désinscrire</h2>
+        <p>Cliquez sur le bouton pour ne plus recevoir les annonces de concerts.</p>
+        <p-button label="Me désinscrire" icon="pi pi-times" [outlined]="true" (onClick)="run()" />
+      }
+    }
     @case ('pending') {
       <p-progressspinner strokeWidth="4" ariaLabel="Traitement en cours" styleClass="spinner" />
       <p>{{ isConfirm() ? 'Confirmation en cours…' : 'Désinscription en cours…' }}</p>
@@ -31,6 +48,7 @@
         <a pButton routerLink="/contact" label="Nous contacter" icon="pi pi-envelope" [outlined]="true"></a>
       }
     }
+  }
   }
 </div>
 

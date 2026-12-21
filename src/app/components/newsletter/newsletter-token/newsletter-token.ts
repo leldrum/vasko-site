@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -6,11 +6,12 @@ import { NewsletterService } from '../../../services/newsletter-service';
 import { NewsletterSignup } from '../newsletter-signup/newsletter-signup';
 
 type Action = 'confirmer' | 'desinscription';
-type State = 'pending' | 'ok' | 'error';
+type State = 'idle' | 'pending' | 'ok' | 'error';
 
 /**
  * Pages /newsletter/confirmer et /newsletter/desinscription, ouvertes depuis les liens
- * des emails : le jeton est lu dans l'URL (?token=...) et envoyé à l'API à l'ouverture.
+ * des emails : le jeton est lu dans l'URL (?token=...) et n'est envoyé à l'API qu'au clic
+ * sur le bouton (un antivirus qui ouvre les liens ne confirme ni ne désinscrit personne).
  */
 @Component({
   selector: 'app-newsletter-token',
@@ -26,25 +27,21 @@ export class NewsletterToken {
   /** Paramètre d'URL ?token=... */
   readonly token = input<string>();
 
-  protected readonly state = signal<State>('pending');
+  protected readonly state = signal<State>('idle');
   protected readonly isConfirm = computed(() => this.action() !== 'desinscription');
+  /** Jeton absent ou manifestement invalide : pas de bouton, inutile d'appeler l'API. */
+  protected readonly validToken = computed(() => {
+    const token = (this.token() ?? '').trim();
+    return token && token.length <= 512 ? token : null;
+  });
 
-  constructor() {
-    effect(() => {
-      const token = (this.token() ?? '').trim();
-      const confirm = this.isConfirm();
-      untracked(() => this.run(confirm, token));
-    });
-  }
-
-  private run(confirm: boolean, token: string): void {
-    // Jeton absent ou manifestement invalide : inutile d'appeler l'API
-    if (!token || token.length > 512) {
-      this.state.set('error');
+  protected run(): void {
+    const token = this.validToken();
+    if (!token || this.state() === 'pending') {
       return;
     }
     this.state.set('pending');
-    (confirm ? this.newsletter.confirm(token) : this.newsletter.unsubscribe(token)).subscribe({
+    (this.isConfirm() ? this.newsletter.confirm(token) : this.newsletter.unsubscribe(token)).subscribe({
       next: () => this.state.set('ok'),
       error: () => this.state.set('error')
     });
