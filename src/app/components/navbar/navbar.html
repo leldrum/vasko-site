@@ -2,7 +2,7 @@
   <p-menubar [model]="items()" class="navbar-menu" breakpoint="1180px">
     <ng-template #start>
       <a routerLink="/" class="navbar-brand" aria-label="Accueil VASKO">
-        <img class="navbar-logo" src="images/logo.jpg" alt="Logo VASKO" width="56" height="56">
+        <img class="navbar-logo" src="images/logo.webp" alt="" width="124" height="40">
       </a>
     </ng-template>
     <ng-template #end>
@@ -31,8 +31,9 @@
             ariaLabel="Déconnexion"
             (onClick)="logout()" />
         } @else {
-          <a pButton routerLink="/login" icon="pi pi-sign-in" label="Se connecter" size="small" [text]="true" severity="secondary"></a>
+          <a pButton routerLink="/login" label="Se connecter" size="small" [text]="true" severity="secondary"></a>
         }
+        <a pButton routerLink="/reserver" label="Réserver" class="btn-main"></a>
       </div>
     </ng-template>
   </p-menubar>

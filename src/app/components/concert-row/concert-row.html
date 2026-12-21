@@ -1,0 +1,22 @@
+@let c = concert();
+<article class="row" [class.upcoming]="upcoming()">
+  <p class="date">
+    <span class="day">{{ c.date | date: 'dd' }}</span>
+    <span class="month">{{ c.date | date: 'MMM' }} {{ c.date | date: 'y' }}</span>
+  </p>
+  <div class="body">
+    <h3><a [routerLink]="['/concert', c.slug]">{{ c.title }}</a></h3>
+    <p class="meta">
+      {{ c.city }}, {{ c.typeLabel.toLowerCase() }}@if (upcoming()) {, {{ c.date | date: "HH'h'mm" }}}
+    </p>
+    @if (!compact()) {
+      @for (d of c.descriptions; track $index) {
+        <p class="desc">{{ d }}</p>
+      }
+    }
+  </div>
+  @if (c.imageUrl && !compact()) {
+    <img class="photo" [src]="c.imageUrl" alt="" loading="lazy">
+  }
+  <i class="pi pi-arrow-right go" aria-hidden="true"></i>
+</article>

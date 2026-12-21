@@ -13,7 +13,7 @@
 }
 
 .hint {
-  color: #a1a1aa;
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -37,7 +37,7 @@
 .empty {
   text-align: center;
   padding: 2.5rem 1rem !important;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 :host ::ng-deep .p-tab {

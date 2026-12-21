@@ -3,7 +3,7 @@
   <p>Photos et vidéos de nos concerts et répétitions</p>
 </header>
 
-<div class="container">
+<div class="wrap page">
   <div class="filters">
     <p-selectbutton
       [options]="filterOptions"
@@ -24,7 +24,7 @@
   } @else if (store.loading()) {
     <div class="grid">
       @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
-        <p-skeleton height="100%" styleClass="aspect-square" borderRadius="0.75rem" />
+        <p-skeleton height="100%" styleClass="aspect-square" />
       }
     </div>
   } @else if (items().length === 0) {

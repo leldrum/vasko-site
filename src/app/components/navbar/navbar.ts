@@ -20,17 +20,17 @@ export class Navbar {
 
   private readonly baseItems: MenuItem[] = [
     {
-      label: 'Le Groupe',
-      icon: 'pi pi-users',
+      label: 'Le groupe',
       items: [
-        { label: 'Notre Histoire', icon: 'pi pi-book', routerLink: '/groupe/histoire' },
-        { label: 'Les Membres', icon: 'pi pi-star', routerLink: '/groupe/membres' }
+        { label: 'Notre histoire', routerLink: '/groupe/histoire' },
+        { label: 'Les membres', routerLink: '/groupe/membres' }
       ]
     },
-    { label: 'Concerts', icon: 'pi pi-calendar', routerLink: '/concert' },
-    { label: 'Galerie', icon: 'pi pi-images', routerLink: '/galerie' },
-    { label: 'Réserver', icon: 'pi pi-ticket', routerLink: '/reserver' },
-    { label: 'Contact', icon: 'pi pi-envelope', routerLink: '/contact' }
+    { label: 'Concerts', routerLink: '/concert' },
+    { label: 'Galerie', routerLink: '/galerie' },
+    { label: 'Contact', routerLink: '/contact' },
+    // Sur ordinateur, la réservation est un bouton à droite de la barre
+    { label: 'Réserver', routerLink: '/reserver', styleClass: 'mobile-only' }
   ];
 
   /** Sur mobile, les actions de connexion sont aussi dans le menu déroulant. */
@@ -53,7 +53,7 @@ export class Navbar {
             { label: 'Déconnexion', icon: 'pi pi-sign-out', command: () => this.logout() }
           ]
         }
-      : { label: 'Se connecter', icon: 'pi pi-sign-in', routerLink: '/login', styleClass: 'mobile-only' }
+      : { label: 'Se connecter', routerLink: '/login', styleClass: 'mobile-only' }
   ]);
 
   protected goToPassword(): void {

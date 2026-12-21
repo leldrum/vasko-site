@@ -1,12 +1,12 @@
 import { Component, DestroyRef, OnInit, afterNextRender, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageModule } from 'primeng/message';
+import { ConcertRow } from '../concert-row/concert-row';
 import { ConcertStore, ConcertView } from '../../stores/concert-store';
 import { NewsletterSignup } from '../newsletter/newsletter-signup/newsletter-signup';
 import { countdown } from '../../utils/date';
@@ -17,7 +17,7 @@ import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-concert',
-  imports: [RouterLink, DatePipe, NgTemplateOutlet, FormsModule, ButtonModule, SelectButtonModule, TagModule, SkeletonModule, MessageModule, NewsletterSignup],
+  imports: [RouterLink, DatePipe, FormsModule, ButtonModule, SelectButtonModule, SkeletonModule, MessageModule, ConcertRow, NewsletterSignup],
   templateUrl: './concert.html',
   styleUrl: './concert.css'
 })
