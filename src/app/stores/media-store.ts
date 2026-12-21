@@ -9,7 +9,10 @@ export type MediaOrigin = 'concert' | 'repetition' | 'autre';
 /** Média prêt à afficher. */
 export interface MediaView {
   id: number;
+  /** Fichier pleine taille (visionneuse). */
   url: string;
+  /** Miniature pour les grilles, ou le fichier pleine taille à défaut. */
+  thumbUrl: string;
   description: string;
   kind: MediaKind;
   origin: MediaOrigin;
@@ -61,6 +64,7 @@ export class MediaStore {
           ? {
               id: m.id,
               url,
+              thumbUrl: mediaUrl(m.thumbnailUrl) ?? url,
               description: m.description ?? '',
               kind: kindOf(m),
               origin: originOf(m),

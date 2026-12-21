@@ -1,6 +1,7 @@
 <figure class="card">
   <p-image
     [src]="imageSrc()"
+    [previewImageSrc]="previewSrc() || imageSrc()"
     [alt]="imageAlt() || label() || 'Photo VASKO'"
     [preview]="true"
     loading="lazy"

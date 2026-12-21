@@ -106,7 +106,7 @@
     } @else if (latestPictures().length > 0) {
       <div class="gallery-grid">
         @for (media of latestPictures(); track media.id) {
-          <app-picture-card [imageSrc]="media.url" [imageAlt]="media.description" [label]="media.description" />
+          <app-picture-card [imageSrc]="media.thumbUrl" [previewSrc]="media.url" [imageAlt]="media.description" [label]="media.description" />
         }
       </div>
     } @else {

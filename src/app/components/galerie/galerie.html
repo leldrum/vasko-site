@@ -37,7 +37,7 @@
             <video [src]="m.url" muted preload="metadata" playsinline></video>
             <span class="badge"><i class="pi pi-play" aria-hidden="true"></i></span>
           } @else {
-            <img [src]="m.url" [alt]="m.description" loading="lazy">
+            <img [src]="m.thumbUrl" [alt]="m.description" loading="lazy">
           }
           @if (m.description) {
             <span class="tile-caption">{{ m.description }}</span>
@@ -84,7 +84,7 @@
     @if (m.kind === 'video') {
       <div class="thumb thumb-video"><i class="pi pi-video" aria-hidden="true"></i></div>
     } @else {
-      <img class="thumb" [src]="m.url" [alt]="m.description" loading="lazy">
+      <img class="thumb" [src]="m.thumbUrl" [alt]="m.description" loading="lazy">
     }
   </ng-template>
   <ng-template #caption let-m>

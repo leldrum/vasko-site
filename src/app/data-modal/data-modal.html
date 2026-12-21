@@ -106,7 +106,7 @@
             <tr>
               <td>
                 @if (m.kind === 'image') {
-                  <img [src]="m.url" [alt]="m.description" class="thumb" loading="lazy">
+                  <img [src]="m.thumbUrl" [alt]="m.description" class="thumb" loading="lazy">
                 } @else {
                   <span class="thumb thumb-icon"><i [class]="m.kind === 'video' ? 'pi pi-video' : 'pi pi-volume-up'"></i></span>
                 }
