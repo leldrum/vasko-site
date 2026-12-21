@@ -118,4 +118,20 @@ describe('utils/date', () => {
       expectLocal(parseDate(toApiDate(date)), 2027, 2, 4);
     });
   });
+
+  describe('dates impossibles', () => {
+    it('refuse un jour qui n\'existe pas dans le mois', () => {
+      expect(parseDate('31-02-2026')).toBeNull();
+      expect(parseDate('2026-02-29')).toBeNull();
+    });
+
+    it('accepte le 29 février d\'une année bissextile', () => {
+      expect(parseDate('2028-02-29')).toEqual(new Date(2028, 1, 29));
+    });
+
+    it('refuse un mois ou une heure hors limites', () => {
+      expect(parseDate('2026-13-45')).toBeNull();
+      expect(parseDate('2026-06-21', '25:00')).toBeNull();
+    });
+  });
 });

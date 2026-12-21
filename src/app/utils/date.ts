@@ -36,8 +36,15 @@ export function parseDate(date: unknown, time?: unknown): Date | null {
     }
   }
 
+  if (h > 23 || min > 59) {
+    return null;
+  }
   const result = new Date(y, m - 1, d, h, min);
-  return isNaN(result.getTime()) ? null : result;
+  // new Date() reporte les débordements (31/02 -> 03/03) : on refuse les dates impossibles
+  if (isNaN(result.getTime()) || result.getFullYear() !== y || result.getMonth() !== m - 1 || result.getDate() !== d) {
+    return null;
+  }
+  return result;
 }
 
 /** "12j 04:05:09" jusqu'à la date cible. */
