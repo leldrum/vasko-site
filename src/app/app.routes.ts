@@ -37,6 +37,18 @@ export const routes: Routes = [
     loadComponent: () => import('./components/galerie/galerie').then(m => m.Galerie)
   },
   {
+    path: 'mentions-legales',
+    loadComponent: () => import('./components/legal/mentions-legales/mentions-legales').then(m => m.MentionsLegales)
+  },
+  {
+    path: 'politique-confidentialite',
+    loadComponent: () => import('./components/legal/confidentialite/confidentialite').then(m => m.Confidentialite)
+  },
+  {
+    path: 'gestion-cookies',
+    loadComponent: () => import('./components/legal/cookies/cookies').then(m => m.Cookies)
+  },
+  {
     path: 'newsletter/confirmer',
     title: 'Alertes concerts | VASKO',
     data: { action: 'confirmer' },

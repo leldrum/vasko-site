@@ -51,5 +51,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'groupe/membres', renderMode: RenderMode.Prerender },
   { path: 'contact', renderMode: RenderMode.Prerender },
   { path: 'reserver', renderMode: RenderMode.Prerender },
+  { path: 'mentions-legales', renderMode: RenderMode.Prerender },
+  { path: 'politique-confidentialite', renderMode: RenderMode.Prerender },
+  { path: 'gestion-cookies', renderMode: RenderMode.Prerender },
   { path: '**', renderMode: RenderMode.Client }
 ];
