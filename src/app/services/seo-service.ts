@@ -97,7 +97,8 @@ export class SeoService {
   private setJsonLd(data: object | object[] | null): void {
     const id = 'vasko-jsonld';
     this.document.getElementById(id)?.remove();
-    if (!data) {
+    // Rien à décrire (ex : aucun concert à venir) : pas de bloc vide
+    if (!data || (Array.isArray(data) && data.length === 0)) {
       return;
     }
     const script = this.document.createElement('script');

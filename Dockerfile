@@ -3,8 +3,8 @@ FROM node:22-alpine AS build
 WORKDIR /app
 # Dates des concerts calculées à l'heure de Paris pendant le pré-rendu
 ENV TZ=Europe/Paris
-# Limite les processus de pré-rendu en parallèle (mémoire du build)
-ENV NG_BUILD_MAX_WORKERS=2
+# Un seul processus de pré-rendu : le build tient dans 1,5 Go (2 Go avec 2 processus)
+ENV NG_BUILD_MAX_WORKERS=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
