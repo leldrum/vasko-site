@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../../testing/test-providers';
 
 import { ReahearsalForm } from './reahearsal-form';
 
@@ -8,7 +9,8 @@ describe('ReahearsalForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ReahearsalForm]
+      imports: [ReahearsalForm],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('ReahearsalForm', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });

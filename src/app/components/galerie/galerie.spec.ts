@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../testing/test-providers';
 
 import { Galerie } from './galerie';
 
@@ -8,7 +9,8 @@ describe('Galerie', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Galerie]
+      imports: [Galerie],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('Galerie', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });
