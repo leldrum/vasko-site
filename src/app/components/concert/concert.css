@@ -269,3 +269,20 @@
     flex-direction: column-reverse;
   }
 }
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--vasko-yellow);
+}
+
+.card-actions,
+.next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.next-actions {
+  justify-content: center;
+  gap: 1rem;
+}

@@ -37,7 +37,8 @@
         @if (next.mapsUrl) {
           <a pButton [href]="next.mapsUrl" target="_blank" rel="noopener noreferrer" label="Adresse du concert" icon="pi pi-map-marker" class="btn-neon"></a>
         }
-        <a pButton routerLink="/concert" label="Tous les concerts" icon="pi pi-list" [outlined]="true"></a>
+        <a pButton [routerLink]="['/concert', next.slug]" label="Détails du concert" icon="pi pi-info-circle" [outlined]="true"></a>
+        <a pButton routerLink="/concert" label="Tous les concerts" icon="pi pi-list" [text]="true"></a>
       </div>
     </div>
   } @else {

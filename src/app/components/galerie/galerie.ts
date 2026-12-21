@@ -5,6 +5,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageModule } from 'primeng/message';
 import { MediaOrigin, MediaStore, MediaView } from '../../stores/media-store';
+import { SeoService } from '../../services/seo-service';
 
 type Filter = 'tous' | MediaOrigin | 'video';
 
@@ -15,6 +16,14 @@ type Filter = 'tous' | MediaOrigin | 'video';
   styleUrl: './galerie.css'
 })
 export class Galerie implements OnInit {
+  constructor() {
+    inject(SeoService).update({
+      title: 'Galerie photos et vidéos | VASKO',
+      description: 'Photos et vidéos des concerts et répétitions de VASKO, tribute à Vasco Rossi en Normandie.',
+      path: '/galerie'
+    });
+  }
+
   protected store = inject(MediaStore);
 
   protected readonly filter = signal<Filter>('tous');

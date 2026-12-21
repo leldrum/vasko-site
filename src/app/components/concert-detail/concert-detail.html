@@ -1,0 +1,103 @@
+<div class="container">
+  <a pButton routerLink="/concert" label="Tous les concerts" icon="pi pi-arrow-left" [text]="true" size="small" class="back"></a>
+
+  @if (concert(); as c) {
+    <article class="concert">
+      <header class="head">
+        <div class="date-block" [class.upcoming]="isUpcoming()">
+          <span class="day">{{ c.date | date: 'dd' }}</span>
+          <span class="month">{{ c.date | date: 'MMM' }}</span>
+          <span class="year">{{ c.date | date: 'y' }}</span>
+        </div>
+        <div class="head-text">
+          <div class="tags">
+            <p-tag [value]="c.typeLabel" [rounded]="true" [severity]="isUpcoming() ? 'warn' : 'secondary'" />
+            @if (isUpcoming()) {
+              <p-tag value="À venir" icon="pi pi-bolt" [rounded]="true" severity="success" />
+            } @else {
+              <p-tag value="Concert passé" [rounded]="true" severity="secondary" />
+            }
+          </div>
+          <h1>{{ c.title }}</h1>
+          <p class="meta">
+            <span><i class="pi pi-calendar" aria-hidden="true"></i><span class="first-upper">{{ c.date | date: "EEEE d MMMM y" }}</span></span>
+            @if (c.date.getHours() || c.date.getMinutes()) {
+              <span><i class="pi pi-clock" aria-hidden="true"></i>{{ c.date | date: "HH'h'mm" }}</span>
+            }
+            <span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ location() }}</span>
+          </p>
+        </div>
+      </header>
+
+      @if (isUpcoming()) {
+        <div class="countdown" role="timer" aria-live="off">{{ countdown() }}</div>
+      }
+
+      @for (d of c.descriptions; track $index) {
+        <p class="desc">{{ d }}</p>
+      }
+
+      <div class="actions">
+        @if (c.mapsUrl) {
+          <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" class="btn-neon"></a>
+        }
+        @if (isUpcoming()) {
+          <p-button label="Ajouter à mon agenda" icon="pi pi-calendar-plus" [outlined]="true" (onClick)="agendaMenu.toggle($event)" />
+          <p-menu #agendaMenu [popup]="true" appendTo="body" [model]="agendaItems()" />
+        }
+        @if (canNativeShare()) {
+          <p-button label="Partager" icon="pi pi-share-alt" [outlined]="true" (onClick)="nativeShare()" />
+        } @else {
+          <p-button label="Partager" icon="pi pi-share-alt" [outlined]="true" (onClick)="shareMenu.toggle($event)" />
+        }
+        <p-menu #shareMenu [popup]="true" appendTo="body" [model]="shareItems()" />
+      </div>
+
+      @if (c.photos.length > 0) {
+        <section class="photos">
+          <h2>Photos</h2>
+          <div class="grid">
+            @for (p of c.photos; track p.url) {
+              <app-picture-card [imageSrc]="p.thumbUrl" [previewSrc]="p.url" [imageAlt]="p.description || c.title" [label]="p.description" />
+            }
+          </div>
+        </section>
+      }
+    </article>
+  } @else if (notFound()) {
+    <div class="not-found">
+      <h1>Concert introuvable</h1>
+      <p>Ce concert n'existe pas ou a été supprimé.</p>
+      <a pButton routerLink="/concert" label="Voir tous les concerts" icon="pi pi-calendar" class="btn-neon"></a>
+    </div>
+  } @else if (store.error()) {
+    <div class="not-found">
+      <p-message severity="warn" icon="pi pi-exclamation-triangle" styleClass="mb-6">{{ store.error() }}</p-message>
+      <p-button label="Réessayer" icon="pi pi-refresh" [outlined]="true" (onClick)="store.load(true)" />
+    </div>
+  } @else {
+    <div class="loading">
+      <p-skeleton width="60%" height="3rem" styleClass="mb-4" />
+      <p-skeleton width="40%" height="1.5rem" styleClass="mb-6" />
+      <p-skeleton height="8rem" />
+    </div>
+  }
+
+  @if (otherDates().length > 0) {
+    <aside class="others">
+      <h2>Prochaines dates</h2>
+      <ul>
+        @for (o of otherDates(); track o.slug) {
+          <li>
+            <a [routerLink]="['/concert', o.slug]">
+              <span class="o-date">{{ o.date | date: 'dd/MM/y' }}</span>
+              <span class="o-title">{{ o.title }}</span>
+              <span class="o-city">{{ o.city }}</span>
+              <i class="pi pi-angle-right" aria-hidden="true"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    </aside>
+  }
+</div>
