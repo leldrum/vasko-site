@@ -63,6 +63,13 @@
   padding-block: 1rem 2rem;
 }
 
+/* Petits écrans : les boutons passent à la ligne au lieu de déborder */
+.filters ::ng-deep .p-selectbutton {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
 .block {
   margin-bottom: 3rem;
 }
