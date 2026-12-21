@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../../testing/test-providers';
 
 import { MediaForm } from './media-form';
 
@@ -8,7 +9,8 @@ describe('MediaForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MediaForm]
+      imports: [MediaForm],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('MediaForm', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });

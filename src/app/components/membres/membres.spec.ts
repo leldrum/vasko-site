@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../../testing/test-providers';
 
 import { Membres } from './membres';
 
@@ -8,7 +9,8 @@ describe('Membres', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Membres]
+      imports: [Membres],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('Membres', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });

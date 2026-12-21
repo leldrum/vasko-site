@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTestProviders } from '../../testing/test-providers';
 
 import { DataModal } from './data-modal';
 
@@ -8,7 +9,8 @@ describe('DataModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DataModal]
+      imports: [DataModal],
+      providers: componentTestProviders()
     })
     .compileComponents();
 
@@ -17,7 +19,7 @@ describe('DataModal', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crée avec ses dépendances', () => {
     expect(component).toBeTruthy();
   });
 });
