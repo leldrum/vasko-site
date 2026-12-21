@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { environment } from '../../../environments/environment';
 import { NotificationService } from '../toasts/notification-service';
+import { SeoService } from '../../services/seo-service';
 
 /** Délai minimum (ms) entre l'affichage et l'envoi : bloque les robots trop rapides. */
 const MIN_FILL_DELAY = 3000;
@@ -40,6 +41,14 @@ const EVENT_TYPES = ['Soirée', 'Fête de la musique', 'Festival', 'Événement 
   styleUrl: './reserver.css'
 })
 export class Reserver {
+  constructor() {
+    inject(SeoService).update({
+      title: 'Réserver le groupe | VASKO',
+      description: 'Réservez VASKO pour une soirée, une fête de la musique, un festival ou un événement privé en Normandie : envoyez votre demande en ligne.',
+      path: '/reserver'
+    });
+  }
+
   private http = inject(HttpClient);
   private notification = inject(NotificationService);
   private readonly openedAt = Date.now();

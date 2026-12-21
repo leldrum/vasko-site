@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /creation
+Disallow: /modification
+Disallow: /compte
+Disallow: /newsletter
+
+Sitemap: https://vasko-music.fr/sitemap.xml

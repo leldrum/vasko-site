@@ -1,88 +1,46 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { forkJoin, of } from 'rxjs';
+import { Injectable, PLATFORM_ID, TransferState, computed, inject, makeStateKey, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { Observable, of, timeout } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ConcertService } from '../services/concert-service';
 import { Concert } from '../models/concert-model';
-import { concertType } from '../models/enum/concertType';
-import { parseDate } from '../utils/date';
-import { mediaUrl, safeExternalUrl } from '../utils/url';
+import { ARCHIVE_CONCERTS } from '../data/concerts-archive';
+import { ConcertView, buildConcertViews } from '../utils/concerts';
 
-/** Concert historique stocké dans public/data/concerts.json. */
-interface ArchiveConcert {
-  id: number;
-  nom: string;
-  lieu: string;
-  date: string;
-  description: string;
-  image: string | null;
-  lienMaps: string | null;
-  type: string;
+export type { ConcertView } from '../utils/concerts';
+
+/** Délai max d'attente de l'API pendant le pré-rendu (build). */
+const PRERENDER_API_TIMEOUT = 5000;
+/** Au-delà de cet âge, les données pré-rendues sont rafraîchies en arrière-plan. */
+const STALE_AFTER_MS = 5 * 60_000;
+
+interface ConcertsSnapshot {
+  fetchedAt: number;
+  concerts: Concert[];
 }
 
-/** Représentation unifiée d'un concert pour l'affichage. */
-export interface ConcertView {
-  key: string;
-  id: number | null;
-  title: string;
-  city: string;
-  address: string | null;
-  date: Date;
-  descriptions: string[];
-  mapsUrl: string | null;
-  typeLabel: string;
-  imageUrl: string | null;
-}
-
-const TYPE_LABELS: Record<string, string> = {
-  'fete-musique': 'Fête de la musique',
-  'festival': 'Festival',
-  'festivals': 'Festival',
-  'soiree': 'Soirée',
-  'prive': 'Privé',
-  ...Object.fromEntries(Object.entries(concertType).map(([k, v]) => [k, v.charAt(0).toUpperCase() + v.slice(1)]))
-};
-
-function typeLabel(type: string | null | undefined): string {
-  if (!type) {
-    return 'Concert';
-  }
-  return TYPE_LABELS[type] ?? type.charAt(0).toUpperCase() + type.slice(1);
-}
-
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+/** Concerts lus au pré-rendu, transmis au navigateur dans la page (évite un 2e appel au chargement). */
+const CONCERTS_KEY = makeStateKey<ConcertsSnapshot>('vasko-concerts');
 
 @Injectable({ providedIn: 'root' })
 export class ConcertStore {
   private concertService = inject(ConcertService);
-  private http = inject(HttpClient);
+  private isServer = isPlatformServer(inject(PLATFORM_ID));
+  private transferState = inject(TransferState);
 
   private _concerts = signal<Concert[]>([]);
-  private _archive = signal<ArchiveConcert[]>([]);
   private _loading = signal<boolean>(false);
+  private _loaded = signal<boolean>(false);
   private _error = signal<string | null>(null);
-  private _loaded = false;
 
   /** Concerts bruts de l'API (utilisés par l'administration). */
   concerts = this._concerts.asReadonly();
   loading = this._loading.asReadonly();
+  loaded = this._loaded.asReadonly();
   error = this._error.asReadonly();
 
-  /** API + archives locales fusionnées, du plus récent au plus ancien. */
-  all = computed<ConcertView[]>(() => {
-    const fromApi = this._concerts()
-      .map(c => this.fromApi(c))
-      .filter((c): c is ConcertView => c !== null);
-
-    const fromArchive = this._archive()
-      .map(c => this.fromArchive(c))
-      .filter((c): c is ConcertView => c !== null)
-      // Un concert déjà saisi dans l'API le même jour remplace l'archive
-      .filter(a => !fromApi.some(c => sameDay(c.date, a.date)));
-
-    return [...fromApi, ...fromArchive].sort((a, b) => b.date.getTime() - a.date.getTime());
-  });
+  /** API + archives fusionnées, du plus récent au plus ancien. */
+  all = computed<ConcertView[]>(() => buildConcertViews(this._concerts(), ARCHIVE_CONCERTS));
 
   upcoming = computed(() => {
     const now = Date.now();
@@ -96,31 +54,58 @@ export class ConcertStore {
 
   next = computed(() => this.upcoming()[0] ?? null);
 
+  public bySlug(slug: string): ConcertView | null {
+    return this.all().find(c => c.slug === slug) ?? null;
+  }
+
   /** Charge les concerts (une seule fois, sauf si force = true). */
   public load(force = false): void {
-    if ((this._loaded && !force) || this._loading()) {
+    if ((this._loaded() && !force) || this._loading()) {
       return;
     }
+
+    // Page pré-rendue : on affiche tout de suite les concerts inclus dans la page
+    if (!force && !this.isServer && this.transferState.hasKey(CONCERTS_KEY)) {
+      const snapshot = this.transferState.get(CONCERTS_KEY, null);
+      this.transferState.remove(CONCERTS_KEY);
+      if (snapshot && Array.isArray(snapshot.concerts)) {
+        this._concerts.set(snapshot.concerts);
+        this._loaded.set(true);
+        // Pages générées au build : mise à jour discrète si elles datent un peu
+        if (Date.now() - snapshot.fetchedAt > STALE_AFTER_MS) {
+          this.refreshQuietly();
+        }
+        return;
+      }
+    }
+
     this._loading.set(true);
     this._error.set(null);
 
-    forkJoin({
-      api: this.concertService.getAll().pipe(
-        catchError(() => {
+    this.request()
+      .pipe(
+        catchError(() => of(null))
+      )
+      .subscribe(api => {
+        // API en échec au pré-rendu : la page garde l'état « chargement » et le navigateur réessaiera.
+        // Sinon « Concert introuvable » (noindex) ou « Pas de concert prévu » seraient figés dans le HTML.
+        if (this.isServer && api === null) {
+          return;
+        }
+        if (api === null) {
           this._error.set('Impossible de charger les derniers concerts.');
-          return of<Concert[]>([]);
-        })
-      ),
-      archive: this.http.get<ArchiveConcert[]>('data/concerts.json').pipe(catchError(() => of<ArchiveConcert[]>([])))
-    }).subscribe(({ api, archive }) => {
-      this._concerts.set(Array.isArray(api) ? api : []);
-      this._archive.set(Array.isArray(archive) ? archive : []);
-      this._loaded = true;
-      this._loading.set(false);
-    });
+        }
+        const list = Array.isArray(api) ? api : [];
+        if (this.isServer) {
+          this.transferState.set(CONCERTS_KEY, { fetchedAt: Date.now(), concerts: list });
+        }
+        this._concerts.set(list);
+        this._loaded.set(true);
+        this._loading.set(false);
+      });
   }
 
-  /** Compatibilité : recharge les concerts de l'API. */
+  /** Recharge les concerts de l'API. */
   public getAllConcerts(): void {
     this.load(true);
   }
@@ -129,45 +114,20 @@ export class ConcertStore {
     this._concerts.update(list => list.filter(c => c.id !== id));
   }
 
-  private fromApi(c: Concert): ConcertView | null {
-    const date = parseDate(c.date, c.time);
-    if (!date) {
-      return null;
-    }
-    const descriptions = (Array.isArray(c.description) ? c.description : [c.description])
-      .filter((d): d is string => typeof d === 'string' && d.trim().length > 0);
-    // Miniature si disponible (affichage en vignette), sinon le fichier d'origine
-    const image = c.medias?.map(m => mediaUrl(m.thumbnailUrl) ?? mediaUrl(m.url)).find(u => u !== null) ?? null;
-    return {
-      key: `api-${c.id}`,
-      id: c.id,
-      title: c.title,
-      city: c.city,
-      address: c.address || null,
-      date,
-      descriptions,
-      mapsUrl: safeExternalUrl(c.link_maps),
-      typeLabel: typeLabel(c.type),
-      imageUrl: image
-    };
+  private request(): Observable<Concert[]> {
+    const request = this.concertService.getAll();
+    // Le build ne doit pas rester bloqué si l'API est lente
+    return this.isServer ? request.pipe(timeout(PRERENDER_API_TIMEOUT)) : request;
   }
 
-  private fromArchive(c: ArchiveConcert): ConcertView | null {
-    const date = parseDate(c.date);
-    if (!date) {
-      return null;
-    }
-    return {
-      key: `archive-${c.id}`,
-      id: null,
-      title: c.nom,
-      city: c.lieu,
-      address: null,
-      date,
-      descriptions: c.description ? [c.description] : [],
-      mapsUrl: safeExternalUrl(c.lienMaps),
-      typeLabel: typeLabel(c.type),
-      imageUrl: c.image && !c.image.startsWith('images/concerts/') ? c.image : null
-    };
+  /** Remplace les données pré-rendues par celles de l'API, sans écran de chargement ni message d'erreur. */
+  private refreshQuietly(): void {
+    this.request()
+      .pipe(catchError(() => of(null)))
+      .subscribe(api => {
+        if (Array.isArray(api)) {
+          this._concerts.set(api);
+        }
+      });
   }
 }

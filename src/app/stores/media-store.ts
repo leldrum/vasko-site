@@ -1,4 +1,6 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, TransferState, computed, inject, makeStateKey, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { Observable, timeout } from 'rxjs';
 import { MediaService } from '../services/media-service';
 import { Media } from '../models/media-model';
 import { mediaUrl } from '../utils/url';
@@ -42,9 +44,23 @@ function originOf(m: Media): MediaOrigin {
   return 'autre';
 }
 
+interface MediasSnapshot {
+  fetchedAt: number;
+  medias: Media[];
+}
+
+/** Médias lus au pré-rendu, transmis au navigateur dans la page. */
+const MEDIAS_KEY = makeStateKey<MediasSnapshot>('vasko-medias');
+/** Délai max d'attente de l'API pendant le pré-rendu (build). */
+const PRERENDER_API_TIMEOUT = 5000;
+/** Au-delà de cet âge, les données pré-rendues sont rafraîchies en arrière-plan. */
+const STALE_AFTER_MS = 5 * 60_000;
+
 @Injectable({ providedIn: 'root' })
 export class MediaStore {
   private mediaService = inject(MediaService);
+  private isServer = isPlatformServer(inject(PLATFORM_ID));
+  private transferState = inject(TransferState);
 
   private _medias = signal<Media[]>([]);
   private _loading = signal<boolean>(false);
@@ -82,19 +98,48 @@ export class MediaStore {
     if ((this._loaded && !force) || this._loading()) {
       return;
     }
+    // Page pré-rendue : médias déjà inclus dans la page
+    if (!force && !this.isServer && this.transferState.hasKey(MEDIAS_KEY)) {
+      const snapshot = this.transferState.get(MEDIAS_KEY, null);
+      this.transferState.remove(MEDIAS_KEY);
+      if (snapshot && Array.isArray(snapshot.medias)) {
+        this._medias.set(snapshot.medias);
+        this._loaded = true;
+        if (Date.now() - snapshot.fetchedAt > STALE_AFTER_MS) {
+          this.request().subscribe({
+            next: data => Array.isArray(data) && this._medias.set(data),
+            error: () => undefined
+          });
+        }
+        return;
+      }
+    }
     this._loading.set(true);
     this._error.set(null);
-    this.mediaService.getAll().subscribe({
+    this.request().subscribe({
       next: data => {
-        this._medias.set(Array.isArray(data) ? data : []);
+        const list = Array.isArray(data) ? data : [];
+        if (this.isServer) {
+          this.transferState.set(MEDIAS_KEY, { fetchedAt: Date.now(), medias: list });
+        }
+        this._medias.set(list);
         this._loaded = true;
         this._loading.set(false);
       },
       error: () => {
+        // Au pré-rendu, la page garde l'état « chargement » : le navigateur réessaiera
+        if (this.isServer) {
+          return;
+        }
         this._error.set('Impossible de charger les médias pour le moment.');
         this._loading.set(false);
       }
     });
+  }
+
+  private request(): Observable<Media[]> {
+    const request = this.mediaService.getAll();
+    return this.isServer ? request.pipe(timeout(PRERENDER_API_TIMEOUT)) : request;
   }
 
   /** Compatibilité : recharge tous les médias. */
