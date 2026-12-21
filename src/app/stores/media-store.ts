@@ -127,10 +127,11 @@ export class MediaStore {
         this._loading.set(false);
       },
       error: () => {
-        // Au pré-rendu, pas de message d'erreur figé dans la page : le navigateur réessaiera
-        if (!this.isServer) {
-          this._error.set('Impossible de charger les médias pour le moment.');
+        // Au pré-rendu, la page garde l'état « chargement » : le navigateur réessaiera
+        if (this.isServer) {
+          return;
         }
+        this._error.set('Impossible de charger les médias pour le moment.');
         this._loading.set(false);
       }
     });

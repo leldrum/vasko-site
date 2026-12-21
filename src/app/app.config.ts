@@ -3,7 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withNoHttpTransferCache } from '@angular/platform-browser';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
@@ -70,7 +70,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     // Reprend le HTML pré-rendu au lieu de le redessiner. Sans withEventReplay :
     // il ajoute un script inline (ng-event-dispatch-contract) dans chaque page.
-    provideClientHydration(),
+    // Sans cache HTTP : il renverrait la réponse du build au rafraîchissement des stores,
+    // et un concert ajouté depuis n'apparaîtrait pas (les stores transmettent déjà leurs données).
+    provideClientHydration(withNoHttpTransferCache()),
     provideRouter(
       routes,
       withComponentInputBinding(),
