@@ -1,0 +1,40 @@
+.box {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border: 1px solid rgba(255, 254, 3, 0.25);
+  border-radius: 0.75rem;
+}
+
+.box > .pi {
+  font-size: 3rem;
+}
+
+.ok {
+  color: var(--vasko-yellow);
+}
+
+.ko {
+  color: #f59e0b;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+
+p {
+  color: #a1a1aa;
+  margin: 0 0 1.5rem;
+}
+
+:host ::ng-deep .spinner {
+  width: 3rem;
+  height: 3rem;
+}
+
+.signup {
+  padding: 0 1rem 2rem;
+}

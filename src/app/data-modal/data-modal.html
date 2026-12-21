@@ -19,6 +19,20 @@
     }
   </div>
 
+  <div class="newsletter-stats" role="status">
+    <i class="pi pi-bell" aria-hidden="true"></i>
+    @if (newsletterStats(); as s) {
+      <span><strong>{{ s.confirmed }}</strong> abonné{{ s.confirmed > 1 ? 's' : '' }} confirmé{{ s.confirmed > 1 ? 's' : '' }} aux alertes concerts</span>
+      @if (s.pending > 0) {
+        <span class="muted">({{ s.pending }} en attente de confirmation)</span>
+      }
+    } @else if (newsletterError()) {
+      <span class="muted">Nombre d'abonnés aux alertes concerts indisponible.</span>
+    } @else {
+      <span class="muted">Chargement des abonnés…</span>
+    }
+  </div>
+
   <p-tabs value="concerts" class="manage">
     <p-tablist>
       <p-tab value="concerts"><i class="pi pi-star"></i> Concerts <p-badge [value]="concertStore.concerts().length" severity="secondary" /></p-tab>

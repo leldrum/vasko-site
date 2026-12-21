@@ -30,6 +30,18 @@ export const routes: Routes = [
     loadComponent: () => import('./components/galerie/galerie').then(m => m.Galerie)
   },
   {
+    path: 'newsletter/confirmer',
+    title: 'Alertes concerts | VASKO',
+    data: { action: 'confirmer' },
+    loadComponent: () => import('./components/newsletter/newsletter-token/newsletter-token').then(m => m.NewsletterToken)
+  },
+  {
+    path: 'newsletter/desinscription',
+    title: 'Désinscription | VASKO',
+    data: { action: 'desinscription' },
+    loadComponent: () => import('./components/newsletter/newsletter-token/newsletter-token').then(m => m.NewsletterToken)
+  },
+  {
     path: 'login',
     title: 'Connexion | VASKO',
     canActivate: [guestGuard],

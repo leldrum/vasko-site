@@ -7,13 +7,14 @@ import { CardModule } from 'primeng/card';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { PictureCard } from '../picture-card/picture-card';
+import { NewsletterSignup } from '../newsletter/newsletter-signup/newsletter-signup';
 import { ConcertStore } from '../../stores/concert-store';
 import { MediaStore } from '../../stores/media-store';
 import { countdown } from '../../utils/date';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DatePipe, ButtonModule, CardModule, SkeletonModule, TagModule, PictureCard],
+  imports: [RouterLink, DatePipe, ButtonModule, CardModule, SkeletonModule, TagModule, PictureCard, NewsletterSignup],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })

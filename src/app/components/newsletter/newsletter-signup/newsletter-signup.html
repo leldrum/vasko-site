@@ -1,0 +1,50 @@
+<section class="newsletter" [attr.aria-labelledby]="uid + '-title'">
+  <h2 [id]="uid + '-title'"><i class="pi pi-bell" aria-hidden="true"></i> Prévenez-moi des prochaines dates</h2>
+  @if (done()) {
+    <p class="done" role="status">
+      <i class="pi pi-envelope" aria-hidden="true"></i>
+      Merci ! Si l'adresse est valide, vous allez recevoir un email : cliquez sur le lien qu'il contient pour confirmer l'inscription (valable 48 heures).
+    </p>
+  } @else {
+    <p class="intro">Un email quand une nouvelle date de concert est annoncée, rien d'autre.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="row">
+        <label class="sr-only" [for]="uid + '-email'">Votre email</label>
+        <input
+          pInputText
+          type="email"
+          [id]="uid + '-email'"
+          formControlName="email"
+          autocomplete="email"
+          maxlength="254"
+          placeholder="votre@email.fr"
+          [invalid]="invalid('email')"
+          [attr.aria-describedby]="invalid('email') ? uid + '-email-error' : null" />
+        <p-button type="submit" label="M'inscrire" icon="pi pi-send" [loading]="sending()" />
+      </div>
+      @if (invalid('email')) {
+        <p-message [id]="uid + '-email-error'" severity="error" variant="simple" size="small" styleClass="field-error">Saisissez une adresse email valide.</p-message>
+      }
+
+      <div class="consent">
+        <p-checkbox [inputId]="uid + '-consent'" formControlName="consent" [binary]="true" [invalid]="invalid('consent')" />
+        <label [for]="uid + '-consent'">
+          J'accepte que VASKO conserve mon adresse email pour m'envoyer les annonces de concerts. Je peux me désinscrire à tout moment avec le lien présent dans chaque email.
+        </label>
+      </div>
+      @if (invalid('consent')) {
+        <p-message severity="error" variant="simple" size="small" styleClass="field-error">Votre accord est nécessaire pour l'inscription.</p-message>
+      }
+
+      <!-- Honeypot : invisible pour les humains -->
+      <div class="hp" aria-hidden="true">
+        <label [for]="uid + '-website'">Ne pas remplir</label>
+        <input [id]="uid + '-website'" type="text" formControlName="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      @if (error(); as err) {
+        <p-message severity="error" icon="pi pi-times-circle" [text]="err" styleClass="mt-3" />
+      }
+    </form>
+  }
+</section>

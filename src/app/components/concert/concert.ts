@@ -8,11 +8,12 @@ import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageModule } from 'primeng/message';
 import { ConcertStore, ConcertView } from '../../stores/concert-store';
+import { NewsletterSignup } from '../newsletter/newsletter-signup/newsletter-signup';
 import { countdown } from '../../utils/date';
 
 @Component({
   selector: 'app-concert',
-  imports: [RouterLink, DatePipe, NgTemplateOutlet, FormsModule, ButtonModule, SelectButtonModule, TagModule, SkeletonModule, MessageModule],
+  imports: [RouterLink, DatePipe, NgTemplateOutlet, FormsModule, ButtonModule, SelectButtonModule, TagModule, SkeletonModule, MessageModule, NewsletterSignup],
   templateUrl: './concert.html',
   styleUrl: './concert.css'
 })

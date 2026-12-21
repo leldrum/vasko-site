@@ -1,0 +1,41 @@
+<header class="page-header">
+  <h1>Alertes concerts</h1>
+  <p>{{ isConfirm() ? "Confirmation de l'inscription" : 'Désinscription' }}</p>
+</header>
+
+<div class="box" role="status" aria-live="polite">
+  @switch (state()) {
+    @case ('pending') {
+      <p-progressspinner strokeWidth="4" ariaLabel="Traitement en cours" styleClass="spinner" />
+      <p>{{ isConfirm() ? 'Confirmation en cours…' : 'Désinscription en cours…' }}</p>
+    }
+    @case ('ok') {
+      <i class="pi pi-check-circle ok" aria-hidden="true"></i>
+      @if (isConfirm()) {
+        <h2>Inscription confirmée</h2>
+        <p>Vous recevrez un email à chaque nouvelle date de concert. Chaque email contient un lien de désinscription.</p>
+      } @else {
+        <h2>Vous êtes désinscrit</h2>
+        <p>Vous ne recevrez plus d'email d'annonce de concert.</p>
+      }
+      <a pButton routerLink="/concert" label="Voir les concerts" icon="pi pi-calendar" class="btn-neon"></a>
+    }
+    @case ('error') {
+      <i class="pi pi-exclamation-triangle ko" aria-hidden="true"></i>
+      @if (isConfirm()) {
+        <h2>Lien invalide ou expiré</h2>
+        <p>Le lien de confirmation est valable 48 heures. Inscrivez-vous à nouveau pour en recevoir un autre.</p>
+      } @else {
+        <h2>Lien invalide</h2>
+        <p>La désinscription n'a pas pu être faite avec ce lien. Utilisez le lien du dernier email reçu, ou écrivez-nous depuis la page contact.</p>
+        <a pButton routerLink="/contact" label="Nous contacter" icon="pi pi-envelope" [outlined]="true"></a>
+      }
+    }
+  }
+</div>
+
+@if (state() === 'error' && isConfirm()) {
+  <div class="signup">
+    <app-newsletter-signup />
+  </div>
+}
