@@ -11,6 +11,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { environment } from '../../../environments/environment';
 import { NotificationService } from '../toasts/notification-service';
+import { SeoService } from '../../services/seo-service';
 
 /** Délai minimum (ms) entre l'affichage et l'envoi : bloque les robots trop rapides. */
 const MIN_FILL_DELAY = 3000;
@@ -32,6 +33,14 @@ const MIN_FILL_DELAY = 3000;
   styleUrl: './contact.css'
 })
 export class Contact {
+  constructor() {
+    inject(SeoService).update({
+      title: 'Contact | VASKO',
+      description: 'Une question pour VASKO, tribute à Vasco Rossi en Normandie ? Écrivez-nous via le formulaire de contact.',
+      path: '/contact'
+    });
+  }
+
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private notification = inject(NotificationService);

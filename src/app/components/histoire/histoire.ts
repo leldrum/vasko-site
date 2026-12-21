@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TimelineModule } from 'primeng/timeline';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
+import { SeoService } from '../../services/seo-service';
 
 interface HistoryEvent {
   year: string;
@@ -19,6 +20,14 @@ interface HistoryEvent {
   styleUrl: './histoire.css'
 })
 export class Histoire {
+  constructor() {
+    inject(SeoService).update({
+      title: 'Notre histoire | VASKO',
+      description: "De 2014 à aujourd'hui : création du groupe par Fred, premier concert à Mondeville, Festival d'Émieville, reformation fin 2023.",
+      path: '/groupe/histoire'
+    });
+  }
+
   protected readonly events: HistoryEvent[] = [
     {
       year: '2014',

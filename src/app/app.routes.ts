@@ -2,36 +2,38 @@ import { Routes } from '@angular/router';
 import { Home } from './components/home/home';
 import { adminGuard, authGuard, guestGuard } from './guards/auth-guard';
 
+/**
+ * Les pages publiques définissent leur titre et leurs balises SEO avec SeoService
+ * (pas de `title` ici : il écraserait celui du composant).
+ */
 export const routes: Routes = [
-  { path: '', component: Home, title: 'VASKO | Tribute rock italien à Vasco Rossi' },
+  { path: '', component: Home },
   {
     path: 'contact',
-    title: 'Contact | VASKO',
     loadComponent: () => import('./components/contact/contact').then(m => m.Contact)
   },
   {
     path: 'reserver',
-    title: 'Réserver le groupe | VASKO',
     loadComponent: () => import('./components/reserver/reserver').then(m => m.Reserver)
   },
   {
     path: 'concert',
-    title: 'Concerts | VASKO',
     loadComponent: () => import('./components/concert/concert').then(m => m.Concert)
   },
   {
+    path: 'concert/:slug',
+    loadComponent: () => import('./components/concert-detail/concert-detail').then(m => m.ConcertDetail)
+  },
+  {
     path: 'groupe/histoire',
-    title: 'Notre histoire | VASKO',
     loadComponent: () => import('./components/histoire/histoire').then(m => m.Histoire)
   },
   {
     path: 'groupe/membres',
-    title: 'Les membres | VASKO',
     loadComponent: () => import('./components/membres/membres').then(m => m.Membres)
   },
   {
     path: 'galerie',
-    title: 'Galerie | VASKO',
     loadComponent: () => import('./components/galerie/galerie').then(m => m.Galerie)
   },
   {
@@ -120,7 +122,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Page introuvable | VASKO',
     loadComponent: () => import('./components/not-found/not-found').then(m => m.NotFound)
   }
 ];

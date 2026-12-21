@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { SeoService } from '../../services/seo-service';
 
 @Component({
   selector: 'app-not-found',
@@ -21,4 +22,12 @@ import { ButtonModule } from 'primeng/button';
     p { color: #a1a1aa; margin: 0 0 2rem; }
   `
 })
-export class NotFound {}
+export class NotFound {
+  constructor() {
+    inject(SeoService).update({
+      title: 'Page introuvable | VASKO',
+      description: "Cette page n'existe pas ou a été déplacée.",
+      path: '/404', noindex: true
+    });
+  }
+}

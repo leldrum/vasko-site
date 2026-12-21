@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,10 @@ import { MessageModule } from 'primeng/message';
 import { ConcertStore, ConcertView } from '../../stores/concert-store';
 import { NewsletterSignup } from '../newsletter/newsletter-signup/newsletter-signup';
 import { countdown } from '../../utils/date';
+import { BAND_JSON_LD, SeoService } from '../../services/seo-service';
+import { upcomingEventsJsonLd } from '../../utils/event-links';
+import { isoDateTimeWithOffset } from '../../utils/slug';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-concert',
@@ -51,8 +55,25 @@ export class Concert implements OnInit {
   });
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    const seo = inject(SeoService);
+    effect(() => {
+      const next = this.store.next();
+      seo.update({
+        title: 'Concerts | VASKO',
+        description: next
+          ? `Prochain concert de VASKO : ${next.title} à ${next.city} le ${next.date.toLocaleDateString('fr-FR')}. Toutes les dates passées et à venir du tribute à Vasco Rossi.`
+          : 'Toutes les dates passées et à venir de VASKO, tribute à Vasco Rossi en Normandie.',
+        path: '/concert',
+        jsonLd: upcomingEventsJsonLd(this.store.upcoming(), environment.siteUrl, BAND_JSON_LD, isoDateTimeWithOffset)
+      });
+    });
+
+    // Le compte à rebours ne tourne que dans le navigateur (pas pendant le pré-rendu)
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const timer = setInterval(() => this.now.set(Date.now()), 1000);
+      destroyRef.onDestroy(() => clearInterval(timer));
+    });
   }
 
   ngOnInit(): void {

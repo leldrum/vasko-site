@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, of, tap } from 'rxjs';
@@ -31,6 +32,8 @@ const PROFILE_KEY = 'profile';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  /** Faux pendant le pré-rendu (build) : pas de localStorage, pages publiques anonymes. */
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private apiUrl = `${environment.apiUrl}/users`;
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -46,6 +49,9 @@ export class AuthService {
   public readonly mustChangePassword = computed(() => this.isLoggedIn() && !!this._profile()?.mustChangePassword);
 
   constructor() {
+    if (!this.isBrowser) {
+      return;
+    }
     // Nettoyage d'anciennes données stockées par les versions précédentes
     localStorage.removeItem('currentUser');
     this.scheduleExpiry();
@@ -60,7 +66,7 @@ export class AuthService {
   public login(credentials: Userlogin): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
-        if (response?.token && AuthService.decode(response.token)) {
+        if (this.isBrowser && response?.token && AuthService.decode(response.token)) {
           localStorage.setItem(TOKEN_KEY, response.token);
           this._token.set(response.token);
           if (response.user) {
@@ -104,8 +110,10 @@ export class AuthService {
 
   /** Déconnexion : supprime le token et redirige éventuellement. */
   public logout(redirectTo: string | null = '/'): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(PROFILE_KEY);
+    if (this.isBrowser) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(PROFILE_KEY);
+    }
     this._token.set(null);
     this._profile.set(null);
     if (this.expiryTimer) {
@@ -134,11 +142,17 @@ export class AuthService {
   }
 
   private setProfile(profile: SessionProfile): void {
+    if (!this.isBrowser) {
+      return;
+    }
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
     this._profile.set(profile);
   }
 
   private readProfile(): SessionProfile | null {
+    if (!this.isBrowser) {
+      return null;
+    }
     try {
       const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null');
       if (raw && (raw.role === 'ADMIN' || raw.role === 'MEMBER')) {
@@ -155,6 +169,9 @@ export class AuthService {
   }
 
   private readValidToken(): string | null {
+    if (!this.isBrowser) {
+      return null;
+    }
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token || AuthService.isExpired(token)) {
       localStorage.removeItem(TOKEN_KEY);
