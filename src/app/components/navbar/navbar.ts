@@ -46,6 +46,7 @@ export class Navbar {
               ? [
                   { label: 'Gérer', icon: 'pi pi-sliders-h', routerLink: '/admin' },
                   { label: 'Setlists', icon: 'pi pi-list', routerLink: '/admin/setlist' },
+                  { label: 'Publications', icon: 'pi pi-megaphone', routerLink: '/admin/publications' },
                   { label: 'Comptes', icon: 'pi pi-users', routerLink: '/admin/comptes' }
                 ]
               : []),
