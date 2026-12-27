@@ -65,6 +65,7 @@
               <td>{{ c.city }}</td>
               <td><p-tag [value]="typeLabel(c.type)" severity="secondary" /></td>
               <td class="actions-col">
+                <a pButton routerLink="/admin/publications" [queryParams]="{ concert: c.id }" icon="pi pi-megaphone" [text]="true" [rounded]="true" pTooltip="Créer une publication" [attr.aria-label]="'Créer une publication pour ' + c.title"></a>
                 <a pButton [routerLink]="['/modification/concert', c.id]" icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" [attr.aria-label]="'Modifier le concert ' + c.title"></a>
                 <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" pTooltip="Supprimer" [ariaLabel]="'Supprimer le concert ' + c.title" (onClick)="deleteConcert(c.id, c.title)" />
               </td>

@@ -1,0 +1,139 @@
+.page {
+  padding-bottom: 4rem;
+}
+
+.back {
+  margin: 0 0 1.5rem -0.6rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.preview {
+  position: sticky;
+  top: calc(var(--navbar-height) + 1.5rem);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: calc((100vh - var(--navbar-height) - 8rem) * 0.8);
+  aspect-ratio: 4 / 5;
+  background: var(--surface);
+}
+
+canvas.story {
+  max-width: calc((100vh - var(--navbar-height) - 8rem) * 0.5625);
+  aspect-ratio: 9 / 16;
+}
+
+.buttons,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.9rem;
+}
+
+label {
+  display: block;
+  color: var(--text-soft);
+  margin-bottom: 0.35rem;
+}
+
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.6rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 3px;
+  margin-bottom: 1rem;
+}
+
+.photos button,
+.upload {
+  height: 4.75rem;
+  padding: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.photos button {
+  overflow: hidden;
+  border: 0;
+  background: var(--surface);
+}
+
+.photos button.active {
+  outline: 3px solid var(--vasko-yellow);
+}
+
+.photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0;
+  border: 1px dashed var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.upload:focus-within {
+  outline: 2px solid var(--vasko-yellow);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 1rem;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--vasko-yellow);
+}
+
+textarea {
+  display: block;
+  margin-top: 1rem;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    position: static;
+  }
+}
