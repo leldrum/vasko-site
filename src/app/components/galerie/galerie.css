@@ -1,12 +1,9 @@
-.container {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1rem;
+.page {
+  padding-bottom: 3rem;
 }
 
 .filters {
   display: flex;
-  justify-content: center;
   overflow-x: auto;
   margin-bottom: 2rem;
 }
@@ -14,8 +11,8 @@
 /* Petits écrans : les boutons passent à la ligne au lieu de déborder */
 .filters ::ng-deep .p-selectbutton {
   flex-wrap: wrap;
-  justify-content: center;
   max-width: 100%;
+  margin-left: -4px;
 }
 
 .filters ::ng-deep .p-togglebutton-content {
@@ -24,19 +21,19 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 0.85rem;
 }
 
 .tile {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 0.75rem;
+  border: 0;
+  border-radius: 3px;
   overflow: hidden;
   cursor: zoom-in;
-  background: #18181b;
+  background: var(--surface);
 }
 
 .tile img,
@@ -50,7 +47,7 @@
 .tile:hover img,
 .tile:hover video,
 .tile:focus-visible img {
-  transform: scale(1.07);
+  transform: scale(1.03);
 }
 
 .badge {
@@ -72,18 +69,13 @@
   inset: auto 0 0 0;
   padding: 1.5rem 0.75rem 0.6rem;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
-  font-size: 0.85rem;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.tile:hover .tile-caption,
-.tile:focus-visible .tile-caption {
-  opacity: 1;
 }
 
 .viewer-media {
@@ -98,14 +90,14 @@
   width: 4.5rem;
   height: 3.25rem;
   object-fit: cover;
-  border-radius: 0.35rem;
+  border-radius: 3px;
   display: block;
 }
 
 .thumb-video {
   display: grid;
   place-items: center;
-  background: #27272a;
+  background: var(--line);
   color: var(--vasko-yellow);
 }
 
@@ -118,16 +110,18 @@
   margin-top: 4rem;
 }
 
+.audios .section-title {
+  margin-bottom: 1.5rem;
+}
+
 .audio {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem;
-  border: 1px solid #3f3f46;
-  border-radius: 0.75rem;
-  margin-bottom: 0.75rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
 }
 
 .audio p {

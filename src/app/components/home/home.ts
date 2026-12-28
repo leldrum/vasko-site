@@ -3,9 +3,9 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
 import { SkeletonModule } from 'primeng/skeleton';
-import { TagModule } from 'primeng/tag';
+import { MEMBERS } from '../../data/members';
+import { ConcertRow } from '../concert-row/concert-row';
 import { PictureCard } from '../picture-card/picture-card';
 import { NewsletterSignup } from '../newsletter/newsletter-signup/newsletter-signup';
 import { ConcertStore } from '../../stores/concert-store';
@@ -18,7 +18,7 @@ import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DatePipe, ButtonModule, CardModule, SkeletonModule, TagModule, PictureCard, NewsletterSignup],
+  imports: [RouterLink, DatePipe, ButtonModule, SkeletonModule, PictureCard, ConcertRow, NewsletterSignup],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
@@ -40,11 +40,9 @@ export class Home implements OnInit {
 
   protected readonly latestPictures = computed(() => this.medias.images().slice(0, 6));
 
-  protected readonly socials = [
-    { label: 'Instagram', icon: 'pi pi-instagram', url: 'https://www.instagram.com/vasko_music' },
-    { label: 'Facebook', icon: 'pi pi-facebook', url: 'https://www.facebook.com/groups/1428649357427791/' },
-    { label: 'YouTube', icon: 'pi pi-youtube', url: 'https://www.youtube.com/@Vasko-music' }
-  ];
+  protected readonly recentConcerts = computed(() => this.concerts.past().slice(0, 4));
+
+  protected readonly members = MEMBERS;
 
   protected readonly stats = [
     { value: `${new Date().getFullYear() - 2014}+`, label: "Années d'existence", hint: 'Depuis 2014' },

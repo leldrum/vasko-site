@@ -1,288 +1,102 @@
-.container {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
 .next {
-  background: #18181b;
-  border-block: 3px solid var(--vasko-yellow);
-  padding: 3rem 0;
-  margin-bottom: 2rem;
+  padding-block: clamp(2rem, 4vw, 3.25rem);
+  margin-bottom: 3rem;
 }
 
-.next-inner {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
+.next p {
+  font-size: 1.1rem;
+  max-width: 42rem;
+  margin: 0.4rem 0 0;
 }
 
-.next h2 {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(2.25rem, 6vw, 3.5rem);
-  color: var(--vasko-yellow);
-  letter-spacing: 0.05em;
-  margin: 0.5rem 0 0;
+.next .when,
+.next .countdown {
+  font-weight: 700;
 }
 
-.meta {
-  color: #d4d4d8;
-  margin: 0;
-}
-
-.meta .pi {
-  color: var(--vasko-yellow);
-  margin-right: 0.35rem;
+.next .when {
+  margin: 0 0 0.35rem;
 }
 
 .countdown {
-  margin: 1rem 0;
-  padding: 1rem 2rem;
-  border: 3px solid var(--vasko-yellow);
-  border-radius: 1rem;
-  background: #000;
-  color: var(--vasko-yellow);
-  font-family: ui-monospace, monospace;
-  font-size: clamp(2rem, 7vw, 4.5rem);
-  font-weight: 700;
-  text-shadow: 0 0 5px #fffe03, 0 0 20px #fffe03;
+  font-variant-numeric: tabular-nums;
 }
 
-.desc {
-  color: #d4d4d8;
-  max-width: 40rem;
-  margin: 0 0 0.75rem;
+.next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 .filters {
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-  padding-block: 1rem 2rem;
+  padding-bottom: 2.5rem;
 }
 
 /* Petits écrans : les boutons passent à la ligne au lieu de déborder */
 .filters ::ng-deep .p-selectbutton {
   flex-wrap: wrap;
-  justify-content: center;
   max-width: 100%;
+  margin-left: -4px;
 }
 
 .block {
-  margin-bottom: 3rem;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 
-.block-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  letter-spacing: 0.05em;
-  color: var(--vasko-yellow);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 1.25rem;
-}
-
-.live-dot {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: #22c55e;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% { opacity: 0.35; }
+.block .section-title {
+  margin-bottom: 1.5rem;
 }
 
 .list {
-  display: grid;
-  gap: 1rem;
-}
-
-.concert-card {
-  display: flex;
-  background: #09090b;
-  border: 1px solid #3f3f46;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  transition: border-color 0.25s, box-shadow 0.25s;
-  animation: fadeInUp 0.4s ease-out both;
-}
-
-.concert-card:hover {
-  border-color: var(--vasko-yellow);
-}
-
-.concert-card.is-upcoming {
-  background: #18181b;
-  border: 2px solid var(--vasko-yellow);
-}
-
-.concert-card.is-upcoming:hover {
-  box-shadow: 0 0 20px rgba(255, 254, 3, 0.3);
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
-.concert-img {
-  width: 11rem;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.date-block {
-  min-width: 8rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #27272a;
-  color: var(--vasko-yellow);
-  padding: 1rem;
-  font-weight: 700;
-}
-
-.is-upcoming .date-block {
-  background: var(--vasko-yellow);
-  color: #000;
-}
-
-.day {
-  font-size: 2.5rem;
-  line-height: 1;
-}
-
-.month {
-  text-transform: uppercase;
-}
-
-.year {
-  font-size: 0.875rem;
-  opacity: 0.75;
-}
-
-.concert-body {
-  flex: 1;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.concert-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-.concert-head h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.concert-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  color: #a1a1aa;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-.concert-desc {
-  color: #d4d4d8;
-  font-size: 0.95rem;
-  margin: 0;
-}
-
-.stats-section {
-  background: #18181b;
-  padding: 3.5rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1.5rem;
-  text-align: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 0;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 
-.stat-value {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 3.25rem;
-  line-height: 1;
-  color: var(--vasko-yellow);
+.stats div {
+  display: flex;
+  flex-direction: column;
 }
 
-.stat p {
-  color: #a1a1aa;
-  margin: 0.35rem 0 0;
+.stats dt {
+  color: var(--muted);
 }
 
-.cta {
-  text-align: center;
-  padding: 3.5rem 1rem 0;
-  max-width: 40rem;
-  margin: 0 auto;
+.stats dd {
+  order: -1;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
 }
 
-.cta h2 {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.25rem;
-  color: var(--vasko-yellow);
-  margin: 0 0 0.75rem;
+.cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding-block: clamp(2rem, 4vw, 3.25rem);
 }
 
 .cta p {
-  color: #d4d4d8;
-  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+  max-width: 38rem;
+  margin: 0.5rem 0 0;
 }
 
-@media (max-width: 640px) {
-  .concert-card {
-    flex-direction: column;
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .concert-img {
-    width: 100%;
-    height: 12rem;
-  }
-
-  .date-block {
-    flex-direction: row;
-    gap: 0.5rem;
-    padding: 0.6rem;
-  }
-
-  .day {
-    font-size: 1.5rem;
-  }
-
-  .concert-head {
-    flex-direction: column-reverse;
-  }
-}
-
-.card-link:hover,
-.card-link:focus-visible {
-  color: var(--vasko-yellow);
-}
-
-.card-actions,
-.next-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.next-actions {
-  justify-content: center;
-  gap: 1rem;
 }

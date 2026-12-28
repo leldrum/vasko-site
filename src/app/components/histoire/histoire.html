@@ -3,24 +3,21 @@
   <p>Le parcours de VASKO depuis le début</p>
 </header>
 
-<div class="container">
-  <p-timeline [value]="events" align="alternate" styleClass="vasko-timeline">
-    <ng-template #marker let-event>
-      <span class="marker" [class.current]="event.current">
-        <i [class]="event.icon" aria-hidden="true"></i>
-      </span>
-    </ng-template>
-    <ng-template #content let-event>
-      <p-card styleClass="event-card">
-        <span class="year">{{ event.year }}</span>
-        <h2 class="event-title">{{ event.title }}</h2>
-        <p class="event-text">{{ event.text }}</p>
-      </p-card>
-    </ng-template>
-  </p-timeline>
+<div class="wrap">
+  <ol class="events">
+    @for (event of events; track event.year) {
+      <li>
+        <p class="year">{{ event.year }}</p>
+        <div>
+          <h2>{{ event.title }}</h2>
+          <p class="text">{{ event.text }}</p>
+        </div>
+      </li>
+    }
+  </ol>
 
   <div class="actions">
-    <a pButton routerLink="/groupe/membres" label="Rencontrer les membres" icon="pi pi-users" class="btn-neon"></a>
-    <a pButton routerLink="/concert" label="Voir nos concerts" icon="pi pi-calendar" [outlined]="true"></a>
+    <a pButton routerLink="/groupe/membres" label="Rencontrer les membres" class="btn-main"></a>
+    <a pButton routerLink="/concert" label="Voir nos concerts" severity="secondary" [outlined]="true"></a>
   </div>
 </div>

@@ -85,6 +85,14 @@ export class DataModal implements OnInit {
       icon: 'pi pi-list'
     },
     {
+      title: 'Publication',
+      image: 'images/media.png',
+      text: "Image et texte prêts pour Instagram et Facebook, à partir d'un concert.",
+      link: '/admin/publications',
+      label: 'Créer une publication',
+      icon: 'pi pi-megaphone'
+    },
+    {
       title: 'Comptes',
       image: 'images/repette.png',
       text: 'Créer les comptes des membres du groupe, gérer les rôles et les mots de passe provisoires.',

@@ -19,17 +19,17 @@
 .empty {
   text-align: center;
   padding: 2.5rem 1rem !important;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 .summary {
-  color: #a1a1aa;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
 .field-label {
   display: block;
   font-size: 0.875rem;
-  color: #a1a1aa;
+  color: var(--muted);
   margin-bottom: 0.5rem;
 }

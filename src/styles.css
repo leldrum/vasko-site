@@ -2,8 +2,16 @@
 @import 'tailwindcss';
 @import 'primeicons/primeicons.css';
 
+/* Aplats jaunes, fond noir chaud, aucun halo : le jaune est réservé aux actions et aux bandeaux. */
 :root {
   --vasko-yellow: #fffe03;
+  --bg: #0b0b0a;
+  --surface: #161614;
+  --line: #2e2d29;
+  --text: #f6f5ee;
+  --text-soft: #d3d2c8;
+  --muted: #a8a79d;
+  --font-display: 'Archivo', 'Arial Black', system-ui, sans-serif;
   --navbar-height: 72px;
 }
 
@@ -13,9 +21,10 @@ html {
 
 body {
   margin: 0;
-  background-color: #000;
-  color: #fff;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,42 +38,119 @@ body {
   outline-offset: 2px;
 }
 
-.font-display,
-.navbar-links {
-  font-family: 'Bebas Neue', sans-serif;
-  letter-spacing: 2px;
+/* Colonne de page commune : tout s'aligne sur le même bord gauche */
+.wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
 }
 
 /* --- En-tête de page commun --- */
 .page-header {
-  text-align: center;
-  padding: 3rem 1rem 2rem;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(1.75rem, 4vw, 3rem);
 }
 
 .page-header h1 {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(2.75rem, 7vw, 4.5rem);
-  letter-spacing: 0.08em;
-  color: var(--vasko-yellow);
-  line-height: 1;
-  margin: 0 0 0.75rem;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 6vw, 4.25rem);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+  margin: 0 0 0.9rem;
 }
 
 .page-header p {
-  color: #a1a1aa;
-  font-size: 1.125rem;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  max-width: 38rem;
   margin: 0;
 }
 
 .section-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  letter-spacing: 0.06em;
-  color: var(--vasko-yellow);
-  text-transform: uppercase;
-  text-align: center;
-  margin: 0 0 2.5rem;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+  margin: 0;
+}
+
+/* Bandeau jaune : texte et boutons passent au noir */
+.on-yellow {
+  background: var(--vasko-yellow);
+  color: #0b0b0a;
+}
+
+.on-yellow :focus-visible {
+  outline-color: #0b0b0a;
+}
+
+.on-yellow .p-button {
+  background: #0b0b0a;
+  border-color: #0b0b0a;
+  color: #fff;
+}
+
+.on-yellow .p-button:not(:disabled):hover {
+  background: #2e2d29;
+  border-color: #2e2d29;
+  color: #fff;
+}
+
+.on-yellow .p-button.p-button-outlined,
+.on-yellow .p-button.p-button-outlined:not(:disabled):hover {
+  background: transparent;
+  border-color: #0b0b0a;
+  color: #0b0b0a;
+}
+
+.on-yellow .p-button.p-button-outlined:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* --- Page avec formulaire : texte à gauche, formulaire à droite --- */
+.form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding-bottom: 3rem;
+}
+
+.form-layout aside {
+  color: var(--text-soft);
+  font-size: 1.05rem;
+}
+
+.form-layout aside a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--vasko-yellow);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.form-layout aside p + p {
+  margin-top: 1rem;
+}
+
+@media (max-width: 860px) {
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* --- Formulaires d'administration --- */
@@ -76,7 +162,7 @@ body {
 }
 
 .form-page .p-card {
-  border: 1px solid rgba(255, 254, 3, 0.25);
+  border: 1px solid var(--line);
 }
 
 .form-grid {
@@ -104,16 +190,15 @@ body {
   margin-top: 0.35rem;
 }
 
-/* Bouton néon jaune */
-.btn-neon.p-button {
-  box-shadow: 0 0 18px rgba(255, 254, 3, 0.55);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+/* Bouton secondaire bien lisible sur fond noir */
+.p-button.p-button-outlined.p-button-secondary {
+  border-color: var(--muted);
+  color: var(--text);
 }
 
-.btn-neon.p-button:hover {
-  box-shadow: 0 0 28px rgba(255, 254, 3, 0.8);
+/* Bouton principal */
+.btn-main.p-button {
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
