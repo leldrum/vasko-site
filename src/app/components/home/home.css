@@ -12,8 +12,7 @@
   width: 64%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
-  filter: brightness(1.3);
+  object-position: 45% 20%;
   mask-image: linear-gradient(to right, transparent, #000 45%);
 }
 
