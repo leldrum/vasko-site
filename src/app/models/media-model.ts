@@ -19,7 +19,7 @@ export interface Media {
   /** Miniature JPEG (600 px max) ; null si le média n'est pas une image. */
   thumbnailUrl?: string | null;
   /** Rattachements tels que renvoyés par l'API (objets partiels). */
-  concert?: { id: number; title?: string } | null;
+  concert?: { id: number; title?: string; date?: string; time?: string; city?: string } | null;
   rehearsal?: { id: number; date?: string; description?: string } | null;
 }
 
