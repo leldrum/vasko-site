@@ -1,19 +1,46 @@
 <header class="page-header">
   <h1>Réserver VASKO</h1>
   <p>Pour les organisateurs de soirées, fêtes de la musique, festivals et événements privés.</p>
+  <div class="actions">
+    <a pButton routerLink="/reserver" fragment="demande" label="Faire une demande" size="large" class="btn-main"></a>
+    <p-button label="Télécharger la fiche PDF" icon="pi pi-download" size="large" severity="secondary" [outlined]="true" [loading]="pdfLoading()" (onClick)="downloadPdf()" />
+  </div>
 </header>
 
-<div class="wrap form-layout">
-  <aside class="facts" aria-label="Le groupe en bref">
-    <ul>
-      <li>Cover band de Vasco Rossi, le rockeur italien</li>
-      <li>4 musiciens : chant, guitare, basse, batterie</li>
-      <li>Basé dans le Calvados, joue en Normandie</li>
-      <li>Fondé en 2014, reformé fin 2023</li>
-    </ul>
-    <p class="links">
-      <a routerLink="/concert">Nos concerts</a><a routerLink="/galerie">La galerie</a><a routerLink="/groupe/membres">Les membres</a>
-    </p>
+<section class="wrap intro">
+  <div class="video">
+    <iframe
+      [src]="videoUrl"
+      title="Vidéo de VASKO en concert"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>
+  </div>
+  <dl class="facts">
+    @for (f of facts; track f.label) {
+      <div>
+        <dt>{{ f.label }}</dt>
+        @for (line of f.lines; track $index) {
+          <dd>{{ line }}</dd>
+        }
+      </div>
+    }
+  </dl>
+</section>
+
+@if (photos().length > 0) {
+  <section class="wrap photos" aria-label="Photos du groupe">
+    @for (p of photos(); track p.id) {
+      <app-picture-card [imageSrc]="p.thumbUrl" [previewSrc]="p.url" [imageAlt]="p.description" />
+    }
+  </section>
+}
+
+<div class="wrap form-layout" id="demande">
+  <aside>
+    <h2 class="section-title">Votre demande</h2>
+    <p>Donnez-nous la date, la ville et le type d'événement. Nous vous répondrons par email.</p>
   </aside>
 
   <p-card styleClass="booking-card">
@@ -111,4 +138,18 @@
       </form>
     }
   </p-card>
+
+  @if (recentConcerts().length > 0) {
+    <aside class="recent">
+      <h3>Nos derniers concerts</h3>
+      <ul>
+        @for (c of recentConcerts(); track c.key) {
+          <li>
+            <a [routerLink]="['/concert', c.slug]">{{ c.title }}</a>
+            <span>{{ c.city }}, {{ c.date | date: 'MMMM y' }}</span>
+          </li>
+        }
+      </ul>
+    </aside>
+  }
 </div>
