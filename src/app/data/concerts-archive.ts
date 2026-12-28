@@ -96,16 +96,6 @@ export const ARCHIVE_CONCERTS: ArchiveConcert[] = [
     "type": "soiree"
   },
   {
-    "id": 9,
-    "nom": "Soirée Rock à Moult",
-    "lieu": "Moult",
-    "date": "2025-12-03T20:30:00",
-    "description": "Retour à Moult pour la soirée de fin d'année.",
-    "image": null,
-    "lienMaps": null,
-    "type": "soiree"
-  },
-  {
     "id": 10,
     "nom": "Fête de la musique d'Argences",
     "lieu": "Argences",
