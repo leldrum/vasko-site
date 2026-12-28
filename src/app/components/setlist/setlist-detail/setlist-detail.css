@@ -14,10 +14,11 @@
 }
 
 .head h1 {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
   font-size: clamp(2.25rem, 6vw, 3.5rem);
-  letter-spacing: 0.06em;
-  color: var(--vasko-yellow);
+  letter-spacing: -0.02em;
   line-height: 1;
   margin: 0 0 0.5rem;
   overflow-wrap: anywhere;
@@ -27,7 +28,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1.25rem;
-  color: #a1a1aa;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -46,7 +47,7 @@
 }
 
 .saving {
-  color: #a1a1aa;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -74,7 +75,7 @@
 
 .settings {
   display: block;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 .col-actions {
@@ -86,7 +87,7 @@
 .empty {
   text-align: center;
   padding: 3rem 1rem !important;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 .empty .pi {
@@ -96,7 +97,7 @@
 
 .summary,
 .hint {
-  color: #a1a1aa;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 

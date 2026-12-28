@@ -14,9 +14,9 @@ import { RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
-import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageModule } from 'primeng/message';
+import { ConcertRow } from '../concert-row/concert-row';
 import { PictureCard } from '../picture-card/picture-card';
 import { ConcertStore } from '../../stores/concert-store';
 import { NotificationService } from '../toasts/notification-service';
@@ -27,7 +27,7 @@ import { eventEnd, eventJsonLd, googleCalendarUrl, icsContent, locationOf } from
 
 @Component({
   selector: 'app-concert-detail',
-  imports: [RouterLink, DatePipe, ButtonModule, MenuModule, TagModule, SkeletonModule, MessageModule, PictureCard],
+  imports: [ConcertRow, RouterLink, DatePipe, ButtonModule, MenuModule, SkeletonModule, MessageModule, PictureCard],
   templateUrl: './concert-detail.html',
   styleUrl: './concert-detail.css'
 })

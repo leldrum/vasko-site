@@ -1,32 +1,18 @@
-<div class="container">
+<div class="wrap page">
   <a pButton routerLink="/concert" label="Tous les concerts" icon="pi pi-arrow-left" [text]="true" size="small" class="back"></a>
 
   @if (concert(); as c) {
     <article class="concert">
-      <header class="head">
-        <div class="date-block" [class.upcoming]="isUpcoming()">
-          <span class="day">{{ c.date | date: 'dd' }}</span>
-          <span class="month">{{ c.date | date: 'MMM' }}</span>
-          <span class="year">{{ c.date | date: 'y' }}</span>
-        </div>
-        <div class="head-text">
-          <div class="tags">
-            <p-tag [value]="c.typeLabel" [rounded]="true" [severity]="isUpcoming() ? 'warn' : 'secondary'" />
-            @if (isUpcoming()) {
-              <p-tag value="À venir" icon="pi pi-bolt" [rounded]="true" severity="success" />
-            } @else {
-              <p-tag value="Concert passé" [rounded]="true" severity="secondary" />
-            }
-          </div>
-          <h1>{{ c.title }}</h1>
-          <p class="meta">
-            <span><i class="pi pi-calendar" aria-hidden="true"></i><span class="first-upper">{{ c.date | date: "EEEE d MMMM y" }}</span></span>
-            @if (c.date.getHours() || c.date.getMinutes()) {
-              <span><i class="pi pi-clock" aria-hidden="true"></i>{{ c.date | date: "HH'h'mm" }}</span>
-            }
-            <span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ location() }}</span>
-          </p>
-        </div>
+      <header>
+        <p class="kind">{{ c.typeLabel }}, {{ isUpcoming() ? 'à venir' : 'concert passé' }}</p>
+        <h1>{{ c.title }}</h1>
+        <p class="meta">
+          <span class="first-upper">{{ c.date | date: "EEEE d MMMM y" }}</span>
+          @if (c.date.getHours() || c.date.getMinutes()) {
+            <span>{{ c.date | date: "HH'h'mm" }}</span>
+          }
+          <span>{{ location() }}</span>
+        </p>
       </header>
 
       @if (isUpcoming()) {
@@ -39,7 +25,7 @@
 
       <div class="actions">
         @if (c.mapsUrl) {
-          <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" class="btn-neon"></a>
+          <a pButton [href]="c.mapsUrl" target="_blank" rel="noopener noreferrer" label="Itinéraire" icon="pi pi-map-marker" class="btn-main"></a>
         }
         @if (isUpcoming()) {
           <p-button label="Ajouter à mon agenda" icon="pi pi-calendar-plus" [outlined]="true" (onClick)="agendaMenu.toggle($event)" />
@@ -55,7 +41,7 @@
 
       @if (c.photos.length > 0) {
         <section class="photos">
-          <h2>Photos</h2>
+          <h2 class="section-title">Photos</h2>
           <div class="grid">
             @for (p of c.photos; track p.url) {
               <app-picture-card [imageSrc]="p.thumbUrl" [previewSrc]="p.url" [imageAlt]="p.description || c.title" [label]="p.description" />
@@ -68,7 +54,7 @@
     <div class="not-found">
       <h1>Concert introuvable</h1>
       <p>Ce concert n'existe pas ou a été supprimé.</p>
-      <a pButton routerLink="/concert" label="Voir tous les concerts" icon="pi pi-calendar" class="btn-neon"></a>
+      <a pButton routerLink="/concert" label="Voir tous les concerts" icon="pi pi-calendar" class="btn-main"></a>
     </div>
   } @else if (store.error()) {
     <div class="not-found">
@@ -85,19 +71,10 @@
 
   @if (otherDates().length > 0) {
     <aside class="others">
-      <h2>Prochaines dates</h2>
-      <ul>
-        @for (o of otherDates(); track o.slug) {
-          <li>
-            <a [routerLink]="['/concert', o.slug]">
-              <span class="o-date">{{ o.date | date: 'dd/MM/y' }}</span>
-              <span class="o-title">{{ o.title }}</span>
-              <span class="o-city">{{ o.city }}</span>
-              <i class="pi pi-angle-right" aria-hidden="true"></i>
-            </a>
-          </li>
-        }
-      </ul>
+      <h2 class="section-title">Prochaines dates</h2>
+      @for (o of otherDates(); track o.slug) {
+        <app-concert-row [concert]="o" [upcoming]="true" [compact]="true" />
+      }
     </aside>
   }
 </div>

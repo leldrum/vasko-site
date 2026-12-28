@@ -1,42 +1,35 @@
 <footer class="footer">
-  <div class="container">
+  <div class="wrap">
     <div class="top">
       <a routerLink="/" aria-label="Accueil VASKO">
-        <img class="logo" src="images/logo.jpg" alt="Logo VASKO" width="48" height="48" loading="lazy">
+        <img class="logo" src="images/logo.webp" alt="" width="173" height="56" loading="lazy">
       </a>
 
-      <nav class="socials" aria-label="Réseaux sociaux">
-        @for (s of socials; track s.url) {
-          <a
-            pButton
-            [href]="s.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            [icon]="s.icon"
-            [rounded]="true"
-            [text]="true"
-            severity="secondary"
-            [attr.aria-label]="s.label"
-            [pTooltip]="s.label"
-            tooltipPosition="top"></a>
-        }
+      <nav class="links" aria-label="Pages du site">
+        <a routerLink="/concert">Concerts</a>
+        <a routerLink="/galerie">Galerie</a>
+        <a routerLink="/groupe/histoire">Notre histoire</a>
+        <a routerLink="/groupe/membres">Les membres</a>
+        <a routerLink="/reserver">Réserver</a>
+        <a routerLink="/contact">Contact</a>
       </nav>
 
-      <p class="year">© {{ currentYear }} VASKO</p>
+      <nav class="links" aria-label="Réseaux sociaux">
+        @for (s of socials; track s.url) {
+          <a [href]="s.url" target="_blank" rel="noopener noreferrer">
+            <i [class]="s.icon" aria-hidden="true"></i>{{ s.label }}
+          </a>
+        }
+      </nav>
     </div>
 
-    <p-divider />
-
     <div class="bottom">
-      <nav class="links" aria-label="Informations légales">
+      <p>© {{ currentYear }} VASKO</p>
+      <nav aria-label="Informations légales">
         <a routerLink="/mentions-legales">Mentions légales</a>
         <a routerLink="/politique-confidentialite">Confidentialité</a>
         <a routerLink="/gestion-cookies">Cookies</a>
       </nav>
-
-      <a routerLink="/contact" class="contact">
-        <i class="pi pi-envelope" aria-hidden="true"></i> Nous contacter
-      </a>
     </div>
   </div>
 </footer>

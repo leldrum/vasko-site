@@ -3,7 +3,12 @@
   <p>Pour réserver le groupe ou poser une question.</p>
 </header>
 
-<div class="contact-page">
+<div class="wrap form-layout">
+  <aside>
+    <p>Vous préparez une soirée, une fête de la musique ou un festival ? Le formulaire de réservation nous donne tout de suite la date et le lieu.</p>
+    <p><a routerLink="/reserver">Faire une demande de réservation</a></p>
+  </aside>
+
   <p-card styleClass="contact-card">
     @if (sent()) {
       <div class="sent">
@@ -80,7 +85,7 @@
           label="Envoyer le message"
           icon="pi pi-send"
           [loading]="isLoading()"
-          styleClass="w-full btn-neon"
+          styleClass="w-full btn-main"
           size="large" />
       </form>
     }
