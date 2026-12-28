@@ -63,7 +63,10 @@
           invalidFileTypeMessageSummary="Format non autorisé :"
           invalidFileTypeMessageDetail="formats acceptés : {0}."
           [auto]="false"
-          (onSelect)="onSelect($event)" />
+          (onSelect)="onSelect($event)">
+          <!-- Les fichiers choisis sont listés sous le bouton -->
+          <ng-template #filelabel></ng-template>
+        </p-fileupload>
         @if (selectedFiles().length) {
           <ul class="file-list">
             @for (f of selectedFiles(); track f) {
