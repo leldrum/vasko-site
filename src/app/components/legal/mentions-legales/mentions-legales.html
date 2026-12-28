@@ -1,0 +1,41 @@
+<header class="page-header">
+  <h1>Mentions légales</h1>
+  <p>Qui édite et qui héberge ce site</p>
+</header>
+
+<div class="legal">
+  <h2>Éditeur du site</h2>
+  <dl>
+    <dt>Nom</dt>
+    <dd><app-legal-value [value]="info.publisherName" /></dd>
+    <dt>Statut</dt>
+    <dd><app-legal-value [value]="info.publisherStatus" /></dd>
+    <dt>Adresse</dt>
+    <dd><app-legal-value [value]="info.publisherAddress" /></dd>
+    <dt>Téléphone</dt>
+    <dd><app-legal-value [value]="info.publisherPhone" /></dd>
+    <dt>Email</dt>
+    <dd><app-legal-value [value]="info.contactEmail" /></dd>
+    <dt>Directeur de la publication</dt>
+    <dd><app-legal-value [value]="info.publicationDirector" /></dd>
+  </dl>
+
+  <h2>Hébergeur</h2>
+  <dl>
+    <dt>Nom</dt>
+    <dd><app-legal-value [value]="info.hostName" /></dd>
+    <dt>Adresse</dt>
+    <dd><app-legal-value [value]="info.hostAddress" /></dd>
+    <dt>Téléphone</dt>
+    <dd><app-legal-value [value]="info.hostPhone" /></dd>
+  </dl>
+
+  <h2>Données personnelles</h2>
+  <p>
+    L'utilisation de vos données est décrite dans la
+    <a routerLink="/politique-confidentialite">politique de confidentialité</a>.
+  </p>
+
+  <h2>Nous écrire</h2>
+  <p>Pour toute question sur le site, utilisez la <a routerLink="/contact">page de contact</a>.</p>
+</div>

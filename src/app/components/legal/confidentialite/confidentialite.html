@@ -1,0 +1,77 @@
+<header class="page-header">
+  <h1>Confidentialité</h1>
+  <p>Les données que ce site utilise, et vos droits</p>
+</header>
+
+<div class="legal">
+  <h2>Responsable des données</h2>
+  <p>
+    <app-legal-value [value]="info.publisherName" />, dont les coordonnées figurent dans les
+    <a routerLink="/mentions-legales">mentions légales</a>.
+  </p>
+
+  <h2>Formulaires de contact et de réservation</h2>
+  <p>
+    Vous indiquez votre nom, votre email et votre message. Pour une réservation, vous précisez aussi le type d'événement
+    et la ville et, si vous le souhaitez, votre téléphone, la date et le nombre de personnes. Le message est envoyé par
+    email au groupe ; il n'est pas enregistré dans la base de données du site.
+  </p>
+  <ul>
+    <li>Utilisation : répondre à votre message ou préparer votre événement.</li>
+    <li>Base légale : notre intérêt à répondre aux messages reçus ou, pour une réservation, les démarches faites à votre demande avant un contrat.</li>
+    <li>Conservation : <app-legal-value [value]="info.contactRetention" />.</li>
+  </ul>
+
+  <h2>Alertes concerts par email</h2>
+  <p>
+    Vous indiquez votre email. L'inscription ne prend effet qu'après un clic sur le lien de confirmation, valable 48 heures.
+  </p>
+  <ul>
+    <li>Utilisation : vous annoncer les nouvelles dates de concert, rien d'autre.</li>
+    <li>Base légale : votre consentement. Vous pouvez le retirer à tout moment avec le lien de désinscription présent dans chaque email.</li>
+    <li>
+      Conservation : votre email et les dates d'inscription et de confirmation sont gardés jusqu'à votre désinscription, qui
+      les supprime. Sans confirmation, l'adresse est effacée lors du nettoyage qui suit l'expiration du lien.
+    </li>
+  </ul>
+
+  <h2>Comptes des membres du groupe</h2>
+  <p>
+    Les comptes sont réservés au groupe et créés par un administrateur. Ils contiennent le nom, le prénom, l'email, le rôle
+    et le mot de passe (chiffré de façon irréversible), et servent à gérer le site.
+  </p>
+
+  <h2>Protection contre les abus</h2>
+  <p>
+    Votre adresse IP est gardée temporairement en mémoire quand vous envoyez un formulaire ou vous connectez, pour limiter
+    le nombre de tentatives. Base légale : notre intérêt à protéger le site.
+  </p>
+
+  <h2>Qui reçoit ces données</h2>
+  <ul>
+    <li>Le groupe VASKO.</li>
+    <li>L'hébergeur du site : <app-legal-value [value]="info.hostName" />.</li>
+    <li>
+      Google, dont le service Gmail achemine les messages des formulaires et les alertes concerts. Google peut traiter ces
+      données hors de l'Union européenne.
+    </li>
+  </ul>
+
+  <h2>Services de Google</h2>
+  <p>
+    Le site charge une police de caractères depuis Google Fonts et, sur la page d'accueil, une vidéo YouTube. Votre
+    navigateur se connecte alors aux serveurs de Google et leur transmet votre adresse IP. Les détails sont sur la page
+    <a routerLink="/gestion-cookies">Cookies</a>.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur utilisation ou
+    leur portabilité, et vous opposer à leur utilisation. Écrivez à
+    <app-legal-value [value]="info.contactEmail" /> ou utilisez la <a routerLink="/contact">page de contact</a>.
+  </p>
+  <p>
+    Si la réponse ne vous convient pas, vous pouvez adresser une réclamation à la
+    <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">CNIL</a>.
+  </p>
+</div>
