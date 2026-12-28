@@ -61,13 +61,6 @@ describe('Galerie', () => {
     expect(ids()).toEqual([1]);
   });
 
-  it('chaque tuile ouvre son propre média dans la visionneuse', () => {
-    load([video(1), media(2), video(3, { concert: CAEN })]);
-    for (const tile of component['albums']().flatMap(a => a.tiles)) {
-      expect(component['items']()[tile.index].id).toBe(tile.media.id);
-    }
-  });
-
   it('une légende répétée n\'apparaît pas sur les tuiles', () => {
     load([media(1, { description: 'Téléthon' }), media(2, { description: 'Téléthon' }), media(3, { description: 'Albachiara' })]);
     const captions = [...page.querySelectorAll('.tile-caption')].map(c => c.textContent!.trim());

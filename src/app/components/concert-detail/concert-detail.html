@@ -39,14 +39,10 @@
         <p-menu #shareMenu [popup]="true" appendTo="body" [model]="shareItems()" />
       </div>
 
-      @if (c.photos.length > 0) {
-        <section class="photos">
-          <h2 class="section-title">Photos</h2>
-          <div class="grid">
-            @for (p of c.photos; track p.url) {
-              <app-picture-card [imageSrc]="p.thumbUrl" [previewSrc]="p.url" [imageAlt]="p.description || c.title" [label]="p.description" />
-            }
-          </div>
+      @if (mediaGroups().length > 0) {
+        <section class="medias">
+          <h2 class="section-title">{{ mediasTitle() }}</h2>
+          <app-media-albums [groups]="mediaGroups()" [showHeaders]="false" />
         </section>
       }
     </article>

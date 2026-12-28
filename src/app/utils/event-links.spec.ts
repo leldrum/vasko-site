@@ -14,7 +14,8 @@ describe('icsContent', () => {
     mapsUrl: null,
     typeLabel: 'Soirée',
     imageUrl: null,
-    photos: []
+    photos: [],
+    medias: []
   };
 
   it("donne l'heure de Paris et un rappel la veille", () => {

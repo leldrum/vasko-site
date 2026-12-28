@@ -8,7 +8,7 @@ const URL_PAGE = 'https://vasko-music.fr/concert/2027-02-14-soiree-rock';
 function concert(over: Partial<ConcertView> = {}): ConcertView {
   return {
     key: 'api-1', slug: '2027-02-14-soiree-rock', id: 1, title: 'Soirée rock', city: 'Pont-Audemer', address: '1 rue X',
-    date: new Date(2027, 1, 14, 20, 30), descriptions: ['avec Oldback'], mapsUrl: null, typeLabel: 'Soirée', imageUrl: null, photos: [],
+    date: new Date(2027, 1, 14, 20, 30), descriptions: ['avec Oldback'], mapsUrl: null, typeLabel: 'Soirée', imageUrl: null, photos: [], medias: [],
     ...over
   };
 }
