@@ -229,3 +229,13 @@ body {
 .p-galleria-mask.p-overlay-mask {
   background: rgba(0, 0, 0, 0.92);
 }
+
+/* Légende sous le média, pas par-dessus : sur téléphone elle cachait la moitié de l'image */
+.p-galleria-mask .p-galleria-items {
+  flex-direction: column;
+}
+
+.p-galleria-mask .p-galleria-caption {
+  position: static;
+  width: 100%;
+}
