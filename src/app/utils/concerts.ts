@@ -2,7 +2,8 @@ import { Concert } from '../models/concert-model';
 import { concertType } from '../models/enum/concertType';
 import { ArchiveConcert } from '../data/concerts-archive';
 import { parseDate } from './date';
-import { mediaUrl, safeExternalUrl } from './url';
+import { MediaView, toMediaView } from './medias';
+import { safeExternalUrl } from './url';
 import { isoDay, slugify } from './slug';
 
 export interface ConcertPhoto {
@@ -27,6 +28,8 @@ export interface ConcertView {
   imageUrl: string | null;
   /** Photos du concert : fichier pleine taille et miniature (URL absolues). */
   photos: ConcertPhoto[];
+  /** Photos et vidéos du concert. */
+  medias: MediaView[];
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -55,13 +58,12 @@ function fromApi(c: Concert): ConcertView | null {
   }
   const descriptions = (Array.isArray(c.description) ? c.description : [c.description])
     .filter((d): d is string => typeof d === 'string' && d.trim().length > 0);
-  const photos: ConcertPhoto[] = [];
-  for (const m of c.medias ?? []) {
-    const url = !m.mimeType || m.mimeType.startsWith('image/') ? mediaUrl(m.url) : null;
-    if (url) {
-      photos.push({ url, thumbUrl: mediaUrl(m.thumbnailUrl) ?? url, description: m.description ?? '' });
-    }
-  }
+  const medias = (c.medias ?? [])
+    .map(toMediaView)
+    .filter((m): m is MediaView => m !== null && m.kind !== 'audio');
+  const photos = medias
+    .filter(m => m.kind === 'image')
+    .map(({ url, thumbUrl, description }): ConcertPhoto => ({ url, thumbUrl, description }));
   return {
     key: `api-${c.id}`,
     slug: slugFor(date, c.title),
@@ -75,7 +77,8 @@ function fromApi(c: Concert): ConcertView | null {
     typeLabel: typeLabel(c.type),
     // Miniature pour les vignettes de liste
     imageUrl: photos[0]?.thumbUrl ?? null,
-    photos
+    photos,
+    medias
   };
 }
 
@@ -96,7 +99,8 @@ function fromArchive(c: ArchiveConcert): ConcertView | null {
     mapsUrl: safeExternalUrl(c.lienMaps),
     typeLabel: typeLabel(c.type),
     imageUrl: c.image && !c.image.startsWith('images/concerts/') ? c.image : null,
-    photos: []
+    photos: [],
+    medias: []
   };
 }
 

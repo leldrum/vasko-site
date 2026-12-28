@@ -17,7 +17,7 @@ import { MenuModule } from 'primeng/menu';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageModule } from 'primeng/message';
 import { ConcertRow } from '../concert-row/concert-row';
-import { PictureCard } from '../picture-card/picture-card';
+import { MediaAlbums, MediaGroup } from '../media-albums/media-albums';
 import { ConcertStore } from '../../stores/concert-store';
 import { NotificationService } from '../toasts/notification-service';
 import { BAND_JSON_LD, SeoService, absoluteUrl } from '../../services/seo-service';
@@ -27,7 +27,7 @@ import { eventEnd, eventJsonLd, googleCalendarUrl, icsContent, locationOf } from
 
 @Component({
   selector: 'app-concert-detail',
-  imports: [ConcertRow, RouterLink, DatePipe, ButtonModule, MenuModule, SkeletonModule, MessageModule, PictureCard],
+  imports: [ConcertRow, RouterLink, DatePipe, ButtonModule, MenuModule, SkeletonModule, MessageModule, MediaAlbums],
   templateUrl: './concert-detail.html',
   styleUrl: './concert-detail.css'
 })
@@ -63,6 +63,16 @@ export class ConcertDetail implements OnInit {
   protected readonly googleCalendar = computed(() => {
     const c = this.concert();
     return c ? googleCalendarUrl(c, this.pageUrl()) : null;
+  });
+
+  /** Photos et vidéos du concert ; le titre et la date sont déjà en haut de la page. */
+  protected readonly mediaGroups = computed<MediaGroup[]>(() => {
+    const c = this.concert();
+    return c?.medias.length ? [{ key: c.key, event: null, medias: c.medias }] : [];
+  });
+  protected readonly mediasTitle = computed(() => {
+    const kinds = new Set(this.concert()?.medias.map(m => m.kind));
+    return kinds.size > 1 ? 'Photos et vidéos' : kinds.has('video') ? 'Vidéos' : 'Photos';
   });
 
   protected readonly agendaItems = computed<MenuItem[]>(() => [

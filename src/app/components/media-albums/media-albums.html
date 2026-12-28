@@ -1,0 +1,72 @@
+@for (album of albums(); track album.key) {
+  <section class="album" [attr.aria-label]="showHeaders() ? (album.event?.title ?? 'Autres photos et vidéos') : null">
+    @if (showHeaders()) {
+      <header class="album-header">
+        <h2 class="section-title">{{ album.event?.title ?? 'Autres photos et vidéos' }}</h2>
+        <p>
+          @if (album.event?.date; as date) {<span>{{ date | date: 'd MMMM y' }}</span>}
+          @if (album.event?.city; as city) {<span>{{ city }}</span>}
+          <span>{{ album.summary }}</span>
+        </p>
+      </header>
+    }
+    <div class="mosaic" [class.narrow]="album.cols === 1" [style.--cols]="album.cols" [style.--cols-mobile]="album.mobileCols">
+      @for (t of album.tiles; track t.media.id) {
+        <button
+          type="button"
+          class="tile"
+          [class]="t.size + ' mobile-' + t.mobileSize"
+          (click)="open(t.index)"
+          [attr.aria-label]="(t.media.kind === 'video' ? 'Lire la vidéo : ' : 'Agrandir la photo : ') + (t.media.description || (t.index + 1))">
+          @if (t.media.kind === 'video') {
+            <!-- #t=0.1 : sans lui, Safari sur iPhone n'affiche aucune image avant la lecture -->
+            <video [src]="t.media.url + '#t=0.1'" [attr.data-id]="t.media.id" (loadedmetadata)="measure($event.target)" muted preload="metadata" playsinline></video>
+            <span class="badge"><i class="pi pi-play" aria-hidden="true"></i></span>
+          } @else {
+            <img [src]="t.size === 'large' ? t.media.url : t.media.thumbUrl" [alt]="t.media.description" [attr.data-id]="t.media.id" (load)="measure($event.target)" loading="lazy">
+          }
+          @if (t.caption) {
+            <span class="tile-caption">{{ t.caption }}</span>
+          }
+        </button>
+      }
+    </div>
+  </section>
+}
+
+<p-galleria
+  [value]="items()"
+  [visible]="viewerVisible()"
+  (visibleChange)="viewerVisible.set($event)"
+  [activeIndex]="activeIndex()"
+  (activeIndexChange)="activeIndex.set($event)"
+  [responsiveOptions]="responsiveOptions"
+  [numVisible]="7"
+  [fullScreen]="true"
+  [circular]="true"
+  [showItemNavigators]="true"
+  [showThumbnails]="items().length > 1"
+  [containerStyle]="{ 'max-width': '960px', width: '100%' }">
+  <ng-template #item let-m>
+    @if (m.kind === 'video') {
+      <video class="viewer-media" [src]="m.url" controls autoplay playsinline></video>
+    } @else {
+      <img class="viewer-media" [src]="m.url" [alt]="m.description">
+    }
+  </ng-template>
+  <ng-template #thumbnail let-m>
+    @if (m.kind === 'video') {
+      <div class="thumb thumb-video"><i class="pi pi-video" aria-hidden="true"></i></div>
+    } @else {
+      <img class="thumb" [src]="m.thumbUrl" [alt]="m.description" loading="lazy">
+    }
+  </ng-template>
+  <ng-template #caption let-m>
+    <p class="viewer-caption">
+      {{ m.description }}
+      @if (m.event) {
+        <span>{{ m.event.title }}@if (m.event.date) {, {{ m.event.date | date: 'd MMMM y' }}}</span>
+      }
+    </p>
+  </ng-template>
+</p-galleria>
