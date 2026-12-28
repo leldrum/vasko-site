@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, concatMap, finalize, from, map, of } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -29,6 +30,11 @@ const ACCEPTED_MIME: Record<string, string> = {
   VIDEO: 'video/mp4,video/webm,video/quicktime',
   AUDIO: 'audio/mpeg,audio/mp4,audio/wav,audio/ogg'
 };
+
+/** Type de média (clé de l'enum) déduit du fichier ; null si le format n'est pas accepté. */
+function typeOfFile(file: File): string | null {
+  return Object.keys(ACCEPTED_MIME).find(type => ACCEPTED_MIME[type].split(',').includes(file.type)) ?? null;
+}
 
 type LinkTarget = 'concert' | 'repetition';
 
@@ -76,11 +82,15 @@ export class MediaForm implements OnInit {
 
   protected readonly form = inject(MediaFormService).createForm({});
   protected readonly isLoading = signal(false);
-  protected readonly selectedFile = signal<File | null>(null);
+  /** Fichiers à envoyer ; après un envoi partiel, seuls les échecs y restent. */
+  protected readonly selectedFiles = signal<File[]>([]);
+  /** Avancement de l'envoi en cours. */
+  protected readonly progress = signal<{ current: number; total: number } | null>(null);
   protected readonly target = signal<LinkTarget>('concert');
   private currentUser: User | null = null;
 
   protected readonly maxFileSize = MAX_FILE_SIZE;
+  protected readonly accept = Object.values(ACCEPTED_MIME).join(',');
   protected readonly targetOptions = [
     { label: 'Concert', value: 'concert' as LinkTarget, icon: 'pi pi-star' },
     { label: 'Répétition', value: 'repetition' as LinkTarget, icon: 'pi pi-headphones' }
@@ -135,7 +145,7 @@ export class MediaForm implements OnInit {
       this.loadMedia(id);
     } else {
       this.form.reset();
-      this.clearFile();
+      this.clearFiles();
     }
   }
 
@@ -148,28 +158,36 @@ export class MediaForm implements OnInit {
     this.rehearsalStore.getAllRehearsals();
   }
 
-  protected accept(): string {
-    return ACCEPTED_MIME[this.form.controls.type.value] ?? Object.values(ACCEPTED_MIME).join(',');
-  }
-
   protected setTarget(value: LinkTarget | null): void {
     this.target.set(value ?? 'concert');
     this.form.patchValue({ concert_id: null, rehearsal_id: null });
   }
 
   protected onSelect(event: FileSelectEvent): void {
-    const file = event.currentFiles?.[0] ?? null;
-    if (file && !this.accept().split(',').includes(file.type)) {
-      this.notification.error('Format de fichier non autorisé pour ce type de média.');
-      this.clearFile();
-      return;
+    const files = event.currentFiles ?? [];
+    const accepted = files.filter(file => typeOfFile(file) !== null);
+    if (accepted.length < files.length) {
+      this.notification.error('Format de fichier non autorisé.');
     }
-    this.selectedFile.set(file);
+    this.setFiles(accepted);
   }
 
-  protected clearFile(): void {
-    this.selectedFile.set(null);
+  protected removeFile(file: File): void {
+    this.setFiles(this.selectedFiles().filter(f => f !== file));
+  }
+
+  protected clearFiles(): void {
+    this.selectedFiles.set([]);
     this.uploader()?.clear();
+  }
+
+  /** Garde la liste du composant PrimeNG identique à la nôtre. */
+  private setFiles(files: File[]): void {
+    this.selectedFiles.set(files);
+    const uploader = this.uploader();
+    if (uploader) {
+      uploader.files = [...files];
+    }
   }
 
   protected formatSize(bytes: number): string {
@@ -192,9 +210,9 @@ export class MediaForm implements OnInit {
       this.update(editId);
       return;
     }
-    const file = this.selectedFile();
-    if (!file) {
-      this.notification.error('Veuillez sélectionner un fichier.');
+    const files = this.selectedFiles();
+    if (files.length === 0) {
+      this.notification.error('Veuillez sélectionner au moins un fichier.');
       return;
     }
     if (!this.currentUser) {
@@ -215,18 +233,45 @@ export class MediaForm implements OnInit {
       mediaData['rehearsal'] = { id: rehearsal_id };
     }
 
+    this.upload(files, mediaData);
+  }
+
+  /** Envoie les fichiers l'un après l'autre ; un échec n'arrête pas les suivants. */
+  private upload(files: File[], mediaData: Record<string, unknown>): void {
+    const failed: File[] = [];
+    let lastError = '';
     this.isLoading.set(true);
-    this.mediaService.create(mediaData as never, file).subscribe({
-      next: () => {
-        this.notification.success('Média ajouté avec succès !');
+    from(files).pipe(
+      concatMap((file, index) => {
+        this.progress.set({ current: index + 1, total: files.length });
+        return this.mediaService.create({ ...mediaData, type: typeOfFile(file) } as never, file).pipe(
+          map(() => true),
+          catchError(err => {
+            failed.push(file);
+            lastError = err.error?.message || "Erreur lors de l'envoi du média.";
+            return of(false);
+          })
+        );
+      }),
+      finalize(() => {
+        this.isLoading.set(false);
+        this.progress.set(null);
+      })
+    ).subscribe({
+      complete: () => {
+        const sent = files.length - failed.length;
+        if (sent > 0) {
+          this.mediaStore.load(true);
+          this.notification.success(sent === 1 ? 'Média ajouté avec succès !' : `${sent} médias ajoutés avec succès !`);
+        }
+        if (failed.length > 0) {
+          // Le formulaire reste rempli : « Envoyer » relance uniquement les échecs
+          this.setFiles(failed);
+          this.notification.error(files.length === 1 ? lastError : `${failed.length} sur ${files.length} non envoyés : ${lastError}`);
+          return;
+        }
         this.form.reset();
-        this.clearFile();
-        this.isLoading.set(false);
-        this.mediaStore.load(true);
-      },
-      error: err => {
-        this.notification.error(err.error?.message || "Erreur lors de l'envoi du média.");
-        this.isLoading.set(false);
+        this.clearFiles();
       }
     });
   }

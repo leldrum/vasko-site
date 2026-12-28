@@ -27,11 +27,13 @@
         </p-floatlabel>
       }
 
-      <div class="form-row">
-        <p-floatlabel variant="on">
-          <p-select inputId="type" [options]="mediaTypeOptions" optionLabel="label" optionValue="value" formControlName="type" [fluid]="true" appendTo="body" (onChange)="clearFile()" />
-          <label for="type">Type de média *</label>
-        </p-floatlabel>
+      <div [class.form-row]="editId()">
+        @if (editId()) {
+          <p-floatlabel variant="on">
+            <p-select inputId="type" [options]="mediaTypeOptions" optionLabel="label" optionValue="value" formControlName="type" [fluid]="true" appendTo="body" />
+            <label for="type">Type de média *</label>
+          </p-floatlabel>
+        }
 
         <p-floatlabel variant="on">
           <input pInputText id="description" formControlName="description" autocomplete="off" maxlength="255" fluid />
@@ -45,34 +47,45 @@
         </p-message>
       } @else {
       <div>
-        <span class="field-label">Fichier *</span>
+        <span class="field-label">Fichiers *</span>
         <p-fileupload
           #fileUploader
           mode="basic"
           name="file"
           chooseIcon="pi pi-upload"
-          chooseLabel="Choisir un fichier"
-          [accept]="accept()"
+          chooseLabel="Choisir des fichiers"
+          [multiple]="true"
+          [disabled]="isLoading()"
+          [accept]="accept"
           [maxFileSize]="maxFileSize"
           invalidFileSizeMessageSummary="Fichier trop volumineux :"
           invalidFileSizeMessageDetail="taille maximale {0}."
           invalidFileTypeMessageSummary="Format non autorisé :"
           invalidFileTypeMessageDetail="formats acceptés : {0}."
           [auto]="false"
-          (onSelect)="onSelect($event)"
-          (onClear)="selectedFile.set(null)" />
-        @if (selectedFile(); as f) {
-          <p-message severity="success" icon="pi pi-file" styleClass="mt-3">
-            {{ f.name }} ({{ formatSize(f.size) }})
-          </p-message>
-        } @else {
-          <small class="hint">Taille max : {{ formatSize(maxFileSize) }}</small>
+          (onSelect)="onSelect($event)">
+          <!-- Les fichiers choisis sont listés sous le bouton -->
+          <ng-template #filelabel></ng-template>
+        </p-fileupload>
+        @if (selectedFiles().length) {
+          <ul class="file-list">
+            @for (f of selectedFiles(); track f) {
+              <li>
+                <span class="file-name">{{ f.name }} ({{ formatSize(f.size) }})</span>
+                <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [rounded]="true" size="small" [ariaLabel]="'Retirer ' + f.name" [disabled]="isLoading()" (onClick)="removeFile(f)" />
+              </li>
+            }
+          </ul>
+        }
+        <small class="hint">Photos, vidéos ou sons, {{ formatSize(maxFileSize) }} max par fichier. La description est la même pour tous les fichiers choisis.</small>
+        @if (progress(); as p) {
+          <p class="hint" role="status">Envoi du fichier {{ p.current }} sur {{ p.total }}, gardez cette page ouverte.</p>
         }
       </div>
       }
 
       <div class="form-actions">
-        <p-button type="button" [label]="editId() ? 'Annuler les changements' : 'Réinitialiser'" severity="secondary" [outlined]="true" icon="pi pi-refresh" (onClick)="resetForm()" />
+        <p-button type="button" [label]="editId() ? 'Annuler les changements' : 'Réinitialiser'" severity="secondary" [outlined]="true" icon="pi pi-refresh" [disabled]="isLoading()" (onClick)="resetForm()" />
         <p-button type="submit" [label]="editId() ? 'Enregistrer' : 'Envoyer'" [icon]="editId() ? 'pi pi-check' : 'pi pi-cloud-upload'" [loading]="isLoading()" />
       </div>
     </form>
