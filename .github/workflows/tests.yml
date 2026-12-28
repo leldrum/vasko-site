@@ -1,0 +1,52 @@
+# Lance les tests unitaires et le build du site.
+# - sur chaque pull request
+# - avant chaque publication de l'image Docker (appelé par image.yml)
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Même fuseau que l'image Docker : les dates des concerts sont à l'heure de Paris
+  TZ: Europe/Paris
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  unitaires:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Même version de Node que le Dockerfile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm test -- --watch=false --browsers=ChromeHeadless --progress=false
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Si l'API des concerts ne répond pas, le build continue avec les archives seules
+      - run: npm run build

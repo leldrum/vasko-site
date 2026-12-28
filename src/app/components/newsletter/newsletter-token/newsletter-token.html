@@ -15,7 +15,7 @@
       @if (isConfirm()) {
         <h2>Confirmer l'inscription</h2>
         <p>Cliquez sur le bouton pour recevoir un email à chaque nouvelle date de concert.</p>
-        <p-button label="Confirmer mon inscription" icon="pi pi-check" styleClass="btn-neon" (onClick)="run()" />
+        <p-button label="Confirmer mon inscription" icon="pi pi-check" styleClass="btn-main" (onClick)="run()" />
       } @else {
         <h2>Se désinscrire</h2>
         <p>Cliquez sur le bouton pour ne plus recevoir les annonces de concerts.</p>
@@ -35,7 +35,7 @@
         <h2>Vous êtes désinscrit</h2>
         <p>Vous ne recevrez plus d'email d'annonce de concert.</p>
       }
-      <a pButton routerLink="/concert" label="Voir les concerts" icon="pi pi-calendar" class="btn-neon"></a>
+      <a pButton routerLink="/concert" label="Voir les concerts" icon="pi pi-calendar" class="btn-main"></a>
     }
     @case ('error') {
       <i class="pi pi-exclamation-triangle ko" aria-hidden="true"></i>

@@ -121,6 +121,12 @@ export const routes: Routes = [
     loadComponent: () => import('./components/setlist/setlist-detail/setlist-detail').then(m => m.SetlistDetail)
   },
   {
+    path: 'admin/publications',
+    title: 'Publications | VASKO',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/publications/publications').then(m => m.Publications)
+  },
+  {
     path: 'admin/comptes',
     title: 'Comptes | VASKO',
     canActivate: [adminGuard],

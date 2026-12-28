@@ -1,0 +1,93 @@
+<header class="page-header">
+  <h1>Publications</h1>
+  <p>L'image et le texte de vos publications Instagram et Facebook, à partir d'un concert ou d'un sujet libre.</p>
+</header>
+
+<div class="wrap page">
+  <a pButton routerLink="/admin" label="Retour à l'administration" icon="pi pi-arrow-left" [text]="true" size="small" class="back"></a>
+
+  @if (store.error(); as err) {
+    <p-message severity="warn" icon="pi pi-exclamation-triangle" styleClass="mb-6">{{ err }}</p-message>
+  }
+
+  <div class="layout">
+    <div class="preview">
+      <canvas #canvas [class.story]="format() === 'story'" role="img" [attr.aria-label]="'Aperçu : ' + content().title"></canvas>
+      <div class="buttons">
+        <p-button label="Télécharger l'image" icon="pi pi-download" [disabled]="!file()" (onClick)="download()" />
+        @if (canShare()) {
+          <p-button label="Partager" icon="pi pi-share-alt" [outlined]="true" (onClick)="share()" />
+        }
+      </div>
+    </div>
+
+    <div class="settings">
+      <section>
+        <label for="sujet">Sujet</label>
+        <p-select inputId="sujet" [options]="subjectOptions()" optionLabel="label" optionValue="value" [ngModel]="subject()" (ngModelChange)="setSubject($event)" [filter]="true" filterBy="label" [loading]="store.loading()" [fluid]="true" appendTo="body" />
+        <div class="choices">
+          @if (kindOptions().length > 1) {
+            <p-selectbutton [options]="kindOptions()" optionLabel="label" optionValue="value" [ngModel]="kind()" (ngModelChange)="setKind($event)" [allowEmpty]="false" aria-label="Type de publication" />
+          }
+          <p-selectbutton [options]="formatOptions" optionLabel="label" optionValue="value" [ngModel]="format()" (ngModelChange)="format.set($event)" [allowEmpty]="false" aria-label="Format de l'image" />
+        </div>
+      </section>
+
+      <section>
+        <h2>Texte sur l'image</h2>
+        <div class="fields">
+          <div>
+            <label for="accroche">Accroche</label>
+            <input pInputText id="accroche" [ngModel]="content().kicker" (ngModelChange)="edit('kicker', $event)" maxlength="80" autocomplete="off" fluid />
+          </div>
+          <div>
+            <label for="titre">Titre</label>
+            <input pInputText id="titre" [ngModel]="content().title" (ngModelChange)="edit('title', $event)" maxlength="100" autocomplete="off" fluid />
+          </div>
+          <div>
+            <label for="date">Date</label>
+            <input pInputText id="date" [ngModel]="content().date" (ngModelChange)="edit('date', $event)" maxlength="80" autocomplete="off" fluid />
+          </div>
+          <div>
+            <label for="lieu">Lieu</label>
+            <input pInputText id="lieu" [ngModel]="content().place" (ngModelChange)="edit('place', $event)" maxlength="100" autocomplete="off" fluid />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Photo</h2>
+        <div class="photos">
+          @for (p of photos(); track p.url) {
+            <button type="button" [class.active]="p.url === photoUrl()" [attr.aria-pressed]="p.url === photoUrl()" [attr.aria-label]="p.label" (click)="setPhoto(p)">
+              <img [src]="p.thumbUrl" alt="" loading="lazy">
+            </button>
+          }
+          <label class="upload">
+            <i class="pi pi-upload" aria-hidden="true"></i> Choisir une photo
+            <input type="file" accept="image/*" class="sr-only" (change)="onUpload($event)">
+          </label>
+        </div>
+        @if (photoError()) {
+          <p class="hint" role="alert">Cette photo n'a pas pu être chargée. Choisissez-en une autre.</p>
+        } @else if (smallPhoto(); as w) {
+          <p class="hint">Cette photo est petite ({{ w }} px de large) et peut paraître floue. Une photo d'au moins 1080 px sera plus nette.</p>
+        }
+        <label for="cadrage">Cadrage</label>
+        <input id="cadrage" type="range" min="0" max="100" [ngModel]="focus()" (ngModelChange)="focus.set($event)">
+      </section>
+
+      <section>
+        <h2>Texte de la publication</h2>
+        <p-selectbutton [options]="networkOptions" optionLabel="label" optionValue="value" [ngModel]="network()" (ngModelChange)="network.set($event)" [allowEmpty]="false" aria-label="Réseau" />
+        <textarea pTextarea aria-label="Texte de la publication" rows="13" [ngModel]="caption()" (ngModelChange)="editCaption($event)" maxlength="2200" fluid></textarea>
+        <div class="buttons">
+          <p-button label="Copier le texte" icon="pi pi-copy" (onClick)="copyCaption()" />
+          @if (networkUrl(); as url) {
+            <a pButton [href]="url" target="_blank" rel="noopener noreferrer" [label]="network() === 'instagram' ? 'Ouvrir Instagram' : 'Ouvrir le groupe Facebook'" icon="pi pi-external-link" [outlined]="true"></a>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

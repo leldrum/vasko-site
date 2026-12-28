@@ -1,6 +1,7 @@
 # Construit l'image Docker du site (pages pré-rendues + nginx) et la publie sur GitHub Container Registry.
 # - à chaque push sur master, à la demande, et chaque nuit pour intégrer les nouveaux concerts
 # - le build tourne chez GitHub : rien n'est compilé sur le serveur de production
+# - les tests et le build (tests.yml) passent d'abord : s'ils échouent, rien n'est publié ni déployé
 # - si le secret DOKPLOY_DEPLOY_WEBHOOK existe, Dokploy est prévenu pour redéployer
 name: Image Docker
 
@@ -24,7 +25,13 @@ env:
   IMAGE: ghcr.io/leldrum/vasko-site
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   image:
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

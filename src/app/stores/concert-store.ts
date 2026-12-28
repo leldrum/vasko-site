@@ -84,17 +84,19 @@ export class ConcertStore {
 
     this.request()
       .pipe(
-        catchError(() => {
-          // Au pré-rendu, pas de message d'erreur figé dans la page : le navigateur réessaiera
-          if (!this.isServer) {
-            this._error.set('Impossible de charger les derniers concerts.');
-          }
-          return of(null);
-        })
+        catchError(() => of(null))
       )
       .subscribe(api => {
+        // API en échec au pré-rendu : la page garde l'état « chargement » et le navigateur réessaiera.
+        // Sinon « Concert introuvable » (noindex) ou « Pas de concert prévu » seraient figés dans le HTML.
+        if (this.isServer && api === null) {
+          return;
+        }
+        if (api === null) {
+          this._error.set('Impossible de charger les derniers concerts.');
+        }
         const list = Array.isArray(api) ? api : [];
-        if (this.isServer && api !== null) {
+        if (this.isServer) {
           this.transferState.set(CONCERTS_KEY, { fetchedAt: Date.now(), concerts: list });
         }
         this._concerts.set(list);

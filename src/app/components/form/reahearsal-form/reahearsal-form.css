@@ -1,6 +1,6 @@
 .counter {
   display: block;
   text-align: right;
-  color: #71717a;
+  color: var(--muted);
   margin-top: 0.25rem;
 }

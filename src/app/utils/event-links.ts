@@ -71,6 +71,12 @@ export function icsContent(c: ConcertView, pageUrl: string): string {
     `DESCRIPTION:${icsEscape([...c.descriptions, pageUrl].join('\n'))}`,
     `LOCATION:${icsEscape(locationOf(c))}`,
     `URL:${pageUrl}`,
+    // Rappel la veille
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEscape(`Demain : VASKO - ${c.title}`)}`,
+    'TRIGGER:-P1D',
+    'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR'
   ].join('\r\n');

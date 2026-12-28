@@ -3,10 +3,19 @@ import { isPlatformServer } from '@angular/common';
 import { Observable, timeout } from 'rxjs';
 import { MediaService } from '../services/media-service';
 import { Media } from '../models/media-model';
+import { parseDate } from '../utils/date';
 import { mediaUrl } from '../utils/url';
 
 export type MediaKind = 'image' | 'video' | 'audio';
 export type MediaOrigin = 'concert' | 'repetition' | 'autre';
+
+/** Concert ou répétition auquel un média est rattaché. */
+export interface MediaEvent {
+  key: string;
+  title: string;
+  city: string;
+  date: Date | null;
+}
 
 /** Média prêt à afficher. */
 export interface MediaView {
@@ -18,6 +27,7 @@ export interface MediaView {
   description: string;
   kind: MediaKind;
   origin: MediaOrigin;
+  event: MediaEvent | null;
   uploadedAt: string | null;
 }
 
@@ -42,6 +52,21 @@ function originOf(m: Media): MediaOrigin {
     return 'repetition';
   }
   return 'autre';
+}
+
+function eventOf(m: Media): MediaEvent | null {
+  if (m.concert) {
+    return {
+      key: `concert-${m.concert.id}`,
+      title: m.concert.title || 'Concert',
+      city: m.concert.city ?? '',
+      date: parseDate(m.concert.date, m.concert.time)
+    };
+  }
+  if (m.rehearsal) {
+    return { key: `repetition-${m.rehearsal.id}`, title: 'Répétition', city: '', date: parseDate(m.rehearsal.date) };
+  }
+  return null;
 }
 
 interface MediasSnapshot {
@@ -84,6 +109,7 @@ export class MediaStore {
               description: m.description ?? '',
               kind: kindOf(m),
               origin: originOf(m),
+              event: eventOf(m),
               uploadedAt: m.uploadedAt ?? null
             }
           : null;
@@ -127,10 +153,11 @@ export class MediaStore {
         this._loading.set(false);
       },
       error: () => {
-        // Au pré-rendu, pas de message d'erreur figé dans la page : le navigateur réessaiera
-        if (!this.isServer) {
-          this._error.set('Impossible de charger les médias pour le moment.');
+        // Au pré-rendu, la page garde l'état « chargement » : le navigateur réessaiera
+        if (this.isServer) {
+          return;
         }
+        this._error.set('Impossible de charger les médias pour le moment.');
         this._loading.set(false);
       }
     });

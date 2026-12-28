@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { MEMBERS } from '../../data/members';
 import { SeoService } from '../../services/seo-service';
 
 @Component({
@@ -8,6 +9,8 @@ import { SeoService } from '../../services/seo-service';
   styleUrl: './membres.css'
 })
 export class Membres {
+  protected readonly members = MEMBERS;
+
   constructor() {
     inject(SeoService).update({
       title: 'Les membres | VASKO',
@@ -15,6 +18,4 @@ export class Membres {
       path: '/groupe/membres'
     });
   }
-
-
 }

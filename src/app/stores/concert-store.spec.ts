@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TransferState, makeStateKey } from '@angular/core';
+import { PLATFORM_ID, TransferState, makeStateKey } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '../../environments/environment';
@@ -153,6 +153,32 @@ describe('ConcertStore', () => {
       store.load(true);
       http.expectOne(URL).flush([apiConcert({ id: 6 })]);
       expect(apiIds()).toEqual([6]);
+    });
+  });
+
+  describe('pré-rendu (build)', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), { provide: PLATFORM_ID, useValue: 'server' }]
+      });
+      http = TestBed.inject(HttpTestingController);
+      transferState = TestBed.inject(TransferState);
+      store = TestBed.inject(ConcertStore);
+    });
+
+    it('transmet les concerts au navigateur', () => {
+      load([apiConcert({ id: 4 })]);
+      expect(store.loaded()).toBeTrue();
+      expect(transferState.get(CONCERTS_KEY, null)?.concerts.map(c => c.id)).toEqual([4]);
+    });
+
+    it('API en échec : reste en chargement (pas de « Concert introuvable » figé), rien n\'est transmis', () => {
+      load('error');
+      expect(store.loaded()).toBeFalse();
+      expect(store.loading()).toBeTrue();
+      expect(store.error()).toBeNull();
+      expect(transferState.hasKey(CONCERTS_KEY)).toBeFalse();
     });
   });
 });
