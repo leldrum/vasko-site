@@ -50,7 +50,7 @@ describe('Pages légales', () => {
   });
 
   it('chaque lien légal du pied de page mène à une page pré-rendue', () => {
-    const links = Array.from(render(Footer).querySelectorAll('nav.links a')).map(a => a.getAttribute('href')!.slice(1));
+    const links = Array.from(render(Footer).querySelectorAll('nav[aria-label="Informations légales"] a')).map(a => a.getAttribute('href')!.slice(1));
     expect(links.length).toBe(3);
     for (const path of links) {
       expect(routes.some(r => r.path === path)).withContext(path).toBeTrue();

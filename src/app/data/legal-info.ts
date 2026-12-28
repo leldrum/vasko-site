@@ -23,16 +23,16 @@ export interface LegalInfo {
 }
 
 export const LEGAL_INFO: LegalInfo = {
-  publisherName: null,
-  publisherStatus: null,
-  publisherAddress: null,
-  publisherPhone: null,
-  publicationDirector: null,
-  contactEmail: null,
-  hostName: null,
-  hostAddress: null,
-  hostPhone: null,
-  contactRetention: null
+  publisherName: 'VASKO',
+  publisherStatus: 'Association',
+  publisherAddress: '2 rue Jules Louis Rame, 14370 Moult-Chicheboville',
+  publisherPhone: '06 83 14 80 21',
+  publicationDirector: "Frédéric Ravida, président de l'association",
+  contactEmail: 'contact.vasko.music@gmail.com',
+  hostName: 'IONOS SARL',
+  hostAddress: '7 place de la Gare, 57200 Sarreguemines',
+  hostPhone: '09 70 80 89 11',
+  contactRetention: 'trois ans au maximum après notre dernier échange'
 };
 
 /** Vrai si toutes les valeurs demandées sont renseignées. */
