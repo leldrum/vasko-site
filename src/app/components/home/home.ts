@@ -27,7 +27,7 @@ export class Home implements OnInit {
   protected medias = inject(MediaStore);
 
   /** Vidéo YouTube (domaine sans cookies, ID fixe). */
-  private static readonly YOUTUBE_ID = 'JGBokIr_tPw';
+  private static readonly YOUTUBE_ID = 'CVQGdx95ZUA';
   protected readonly youtubeEmbedUrl: SafeResourceUrl;
 
   private readonly now = signal(Date.now());
