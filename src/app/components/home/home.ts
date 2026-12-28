@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
+import { BAND_VIDEO_ID } from '../../data/booking-info';
 import { MEMBERS } from '../../data/members';
 import { ConcertRow } from '../concert-row/concert-row';
 import { PictureCard } from '../picture-card/picture-card';
@@ -26,8 +27,6 @@ export class Home implements OnInit {
   protected concerts = inject(ConcertStore);
   protected medias = inject(MediaStore);
 
-  /** Vidéo YouTube (domaine sans cookies, ID fixe). */
-  private static readonly YOUTUBE_ID = 'CVQGdx95ZUA';
   protected readonly youtubeEmbedUrl: SafeResourceUrl;
 
   private readonly now = signal(Date.now());
@@ -75,7 +74,7 @@ export class Home implements OnInit {
     const sanitizer = inject(DomSanitizer);
     // URL construite uniquement à partir de constantes : pas d'entrée utilisateur
     this.youtubeEmbedUrl = sanitizer.bypassSecurityTrustResourceUrl(
-      `https://www.youtube-nocookie.com/embed/${Home.YOUTUBE_ID}?rel=0&modestbranding=1`
+      `https://www.youtube-nocookie.com/embed/${BAND_VIDEO_ID}?rel=0&modestbranding=1`
     );
 
     // Le compte à rebours ne tourne que dans le navigateur (pas pendant le pré-rendu)

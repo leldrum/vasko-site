@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -14,6 +16,12 @@ import { MessageModule } from 'primeng/message';
 import { environment } from '../../../environments/environment';
 import { NotificationService } from '../toasts/notification-service';
 import { SeoService } from '../../services/seo-service';
+import { BAND_VIDEO_ID, BOOKING_INFO, bookingFacts } from '../../data/booking-info';
+import { LEGAL_INFO } from '../../data/legal-info';
+import { ConcertStore } from '../../stores/concert-store';
+import { MediaStore } from '../../stores/media-store';
+import { PictureCard } from '../picture-card/picture-card';
+import { createBookingPdf } from './booking-pdf';
 
 /** Délai minimum (ms) entre l'affichage et l'envoi : bloque les robots trop rapides. */
 const MIN_FILL_DELAY = 3000;
@@ -21,12 +29,14 @@ const MIN_FILL_DELAY = 3000;
 /** Types d'événements déjà cités sur le site. */
 const EVENT_TYPES = ['Soirée', 'Fête de la musique', 'Festival', 'Événement privé', 'Autre'];
 
-/** Page /reserver : demande de réservation envoyée au formulaire de contact existant. */
+/** Page /reserver : présentation pour les organisateurs et demande envoyée au formulaire de contact existant. */
 @Component({
   selector: 'app-reserver',
   imports: [
+    DatePipe,
     ReactiveFormsModule,
     RouterLink,
+    PictureCard,
     CardModule,
     InputTextModule,
     InputNumberModule,
@@ -40,13 +50,56 @@ const EVENT_TYPES = ['Soirée', 'Fête de la musique', 'Festival', 'Événement 
   templateUrl: './reserver.html',
   styleUrl: './reserver.css'
 })
-export class Reserver {
+export class Reserver implements OnInit {
+  protected readonly concerts = inject(ConcertStore);
+  private readonly medias = inject(MediaStore);
+
+  protected readonly facts = bookingFacts(BOOKING_INFO);
+  protected readonly recentConcerts = computed(() => this.concerts.past().slice(0, 5));
+  protected readonly photos = computed(() => this.medias.images().slice(0, 3));
+  // URL construite uniquement à partir d'une constante : pas d'entrée utilisateur
+  protected readonly videoUrl: SafeResourceUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
+    `https://www.youtube-nocookie.com/embed/${BAND_VIDEO_ID}?rel=0&modestbranding=1`
+  );
+  protected readonly pdfLoading = signal(false);
+
   constructor() {
     inject(SeoService).update({
       title: 'Réserver le groupe | VASKO',
       description: 'Réservez VASKO pour une soirée, une fête de la musique, un festival ou un événement privé en Normandie : envoyez votre demande en ligne.',
       path: '/reserver'
     });
+  }
+
+  ngOnInit(): void {
+    this.concerts.load();
+    this.medias.load();
+  }
+
+  protected async downloadPdf(): Promise<void> {
+    this.pdfLoading.set(true);
+    try {
+      const blob = await createBookingPdf({
+        facts: this.facts,
+        concerts: this.recentConcerts().map(c => {
+          // « Fête de la musique à Caen » : la ville est déjà dans le titre
+          const city = c.title.toLowerCase().includes(c.city.toLowerCase()) ? '' : `, ${c.city}`;
+          return `${c.date.toLocaleDateString('fr-FR')} : ${c.title}${city}`;
+        }),
+        videoUrl: `https://www.youtube.com/watch?v=${BAND_VIDEO_ID}`,
+        siteUrl: environment.siteUrl,
+        email: LEGAL_INFO.contactEmail
+      });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'vasko-fiche-organisateur.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+      this.notification.error('Impossible de créer la fiche PDF. Veuillez réessayer.');
+    } finally {
+      this.pdfLoading.set(false);
+    }
   }
 
   private http = inject(HttpClient);
